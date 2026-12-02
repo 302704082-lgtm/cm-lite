@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Card, btnGhost, btnPrimary, inputCls, labelCls } from '@/components/ui';
+import { toCST } from '@/lib/format';
 
 type DocName = { slot: string; code: string; nameZh: string };
 type IdRule = {
@@ -411,7 +412,7 @@ export default function ConfigCenter() {
               <tbody>
                 {data.audit.map((a) => (
                   <tr key={a.id} className="border-b border-slate-100">
-                    <td className="px-4 py-2 font-mono text-[11px] text-slate-500">{a.created_at}</td>
+                    <td className="px-4 py-2 font-mono text-[11px] text-slate-500 tnum">{toCST(a.created_at)}</td>
                     <td className="px-4 py-2 text-xs text-slate-700">{a.actor}</td>
                     <td className="px-4 py-2 font-mono text-[11px] text-indigo-600">{a.domain}</td>
                     <td className="px-4 py-2 text-xs text-slate-700">{a.action}</td>

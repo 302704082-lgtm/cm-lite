@@ -101,9 +101,9 @@ export function ExecutePanel({ changeId }: { changeId: number }) {
 
   return (
     <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5">
-      <div className="mb-1 text-sm font-semibold text-slate-800">CN 执行确认</div>
+      <div className="mb-1 text-sm font-semibold text-slate-800">执行确认</div>
       <p className="mb-3 text-xs leading-5 text-slate-500">
-        提交后系统自动：① 建 CN 单据（已执行）② 落库（换件号则新建构型项、原件作废；否则原地升版）③ CR 转「已执行」④ 写入纪实。
+        提交后系统自动：① 建变更通知单据 ② 落库（换件号则新建构型项、原件作废；否则原地升版）③ 变更转「已执行」④ 写入纪实。
       </p>
       <label className={labelCls}>执行说明 *</label>
       <input

@@ -53,7 +53,7 @@ export default function NewPrForm({
   if (!open) {
     return (
       <button className={btnPrimary} onClick={() => setOpen(true)}>
-        + 新建变更申请（PR）
+        + 新建变更申请
       </button>
     );
   }
@@ -62,9 +62,9 @@ export default function NewPrForm({
     <div className="w-full rounded-xl border border-indigo-100 bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <div className="text-sm font-semibold text-slate-800">新建变更申请（PR）</div>
+          <div className="text-sm font-semibold text-slate-800">新建变更申请</div>
           <div className="text-[11px] text-slate-400">
-            {gateRequired ? '须关联一张已批准的《变更申请与可行性评审单》' : '变更唯一入口：PR → CR → CN'}
+            {gateRequired ? '须关联一张已批准的《变更申请与可行性评审单》' : '变更唯一入口：变更申请 → 变更 → 变更通知'}
           </div>
         </div>
         <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setOpen(false)}>

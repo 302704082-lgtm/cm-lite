@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import { btnGhost, btnPrimary } from './ui';
 
+const BASELINE_STATUS: Record<string, string> = { FROZEN: '已冻结', DRAFT: '草稿' };
+
 export default function ExportPanel({
   baselines,
   ruleName,
   evidenceTitle,
   evidenceCount,
 }: {
-  baselines: { id: number; code: string; name: string; model: string; items?: number }[];
+  baselines: { id: number; code: string; name: string; model: string; status?: string; items?: number }[];
   ruleName?: string;
   evidenceTitle?: string;
   evidenceCount?: number;
@@ -17,6 +19,7 @@ export default function ExportPanel({
   const [id, setId] = useState<number | ''>(baselines[0]?.id ?? '');
   const qs = id ? `?baselineId=${id}` : '';
   const disabled = !id;
+  const ghost = btnGhost + (disabled ? ' pointer-events-none opacity-50' : '');
 
   return (
     <div>
@@ -30,37 +33,24 @@ export default function ExportPanel({
           >
             {baselines.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.model} · {b.code} {b.name}（{b.items ?? 0} 项）
+                {b.model} · {b.code} {b.name}（{b.items ?? 0} 项 · {BASELINE_STATUS[b.status ?? ''] ?? b.status}）
               </option>
             ))}
           </select>
         </div>
-        <a
-          href={`/api/export${qs}`}
-          className={btnGhost + (disabled ? ' pointer-events-none opacity-50' : '')}
-          download
-        >
-          状态一览表 CSV（{`13 列`}）
+        <a href={`/api/export${qs}`} className={ghost} download>
+          下载一览表（Excel 表格文件）
         </a>
-        <a
-          href={`/api/export${qs}${qs ? '&' : '?'}mode=history`}
-          className={btnGhost + (disabled ? ' pointer-events-none opacity-50' : '')}
-          target="_blank"
-          rel="noreferrer"
-        >
-          状态一览表 + 版本履历链（可打印）
+        <a href={`/api/export${qs}${qs ? '&' : '?'}mode=history`} className={ghost} target="_blank" rel="noreferrer">
+          打印一览表（带版本履历）
         </a>
-        <a href={`/api/evidence${qs}`} className={btnPrimary} download>
-          导出证据包（HTML · 可打印成 PDF）
+        <a href={`/api/evidence${qs}`} className={btnPrimary + (disabled ? ' pointer-events-none opacity-50' : '')} download>
+          下载证据包（整套材料 · 可打印成 PDF）
         </a>
       </div>
-      <p className="mt-2.5 text-[11px] leading-5 text-slate-500">
-        状态一览表已按审查口径扩成 13 列（当前版本、受控状态、最新变更单号 / 内容 / 类别 / 状态、版本数、记录完整性等），
-        第二个按钮还会展开<b>每个构型项从首版到当前的完整版本履历链</b>，每一版对应哪张变更单一目了然。
-        证据包会按「{ruleName ?? '内置默认规则'}」里填的材料清单，自动汇编成一套
-        <span className="font-medium text-slate-700">「{evidenceTitle ?? '构型状态与更改证据包'}」</span>
-        （共 {evidenceCount ?? 0} 份材料），带封面、目录和每份材料的真实数据表；直接用浏览器或 WPS 打开即可打印。
-        换一套规矩、重新启用，目录和份数会跟着变，不用改代码。
+      <p className="mt-2.5 text-xs text-slate-500">
+        证据包按「{ruleName ?? '内置默认规则'}」的 {evidenceCount ?? 0} 份材料清单自动汇编。
+        <a href="/app/help#evidence" className="ml-1 text-indigo-600 hover:text-indigo-800">三个出口有什么区别？</a>
       </p>
     </div>
   );

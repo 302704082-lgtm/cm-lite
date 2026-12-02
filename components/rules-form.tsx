@@ -154,7 +154,8 @@ export default function RulesForm({
 
   return (
     <div className="space-y-5">
-      <Card>
+      {/* 操作栏吸顶：填到页面最底下也能直接保存 / 试跑 / 启用 */}
+      <Card className="sticky top-14 z-10 border-slate-200 bg-white/95 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm text-slate-700">{msg}</div>
           <div className="flex flex-wrap items-center gap-2">
@@ -177,9 +178,7 @@ export default function RulesForm({
           </div>
         </div>
         <p className="mt-2 text-[11px] leading-5 text-slate-400">
-          灰色小字是「你们公司可能是这样」的建议值，仅供参考，<span className="font-medium text-slate-600">不会自动填进去</span>。
-          试跑是沙盒推演，不写业务数据；<span className="font-medium text-slate-600">「启用」才会把这套规矩接进主流程</span>（件号、类别、审批链、影响项、证据包、拦截开关）。
-          没启用时线上照旧，不会坏。
+          保存只是草稿，要点「启用」才接进主流程；试跑不写业务数据。
         </p>
       </Card>
 

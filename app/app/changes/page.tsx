@@ -21,11 +21,12 @@ function statusTone(s: string): 'green' | 'amber' | 'red' | 'blue' | 'gray' | 'i
   return 'gray';
 }
 
+// 筛选片只显中文名；代号进名称字典，界面不再写死
 const FILTERS = [
   ['', '全部'],
-  ['PR', '申请 PR'],
-  ['CR', '变更 CR'],
-  ['CN', '通知 CN'],
+  ['PR', CHANGE_KIND_NAMES.PR],
+  ['CR', CHANGE_KIND_NAMES.CR],
+  ['CN', CHANGE_KIND_NAMES.CN],
 ];
 
 export default async function ChangesPage({

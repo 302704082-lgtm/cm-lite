@@ -27,21 +27,16 @@ export default async function RecordsPage() {
 
   return (
     <div>
-      <PageHeader title="纪实台账" />
+      <PageHeader title="台账中心" />
 
       <Card className="mb-5">
-        <div className="mb-3">
-          <div className="text-sm font-semibold text-slate-800">导出证据包 / 构型状态一览表</div>
-          <div className="text-[11px] text-slate-400">
-            单张 CSV 是「一张表」；证据包是按规矩自动汇编的「一整套材料」，带封面与目录，可直接交给审查方
-          </div>
-        </div>
         <ExportPanel
           baselines={baselines.map((b) => ({
             id: b.id,
             code: b.code,
             name: b.name,
             model: b.model,
+            status: b.status,
             items: b.item_count,
           }))}
           ruleName={rules.name}
@@ -117,11 +112,6 @@ export default async function RecordsPage() {
           </div>
         </Card>
       </div>
-
-      <p className="mt-3 text-xs text-slate-400">
-        验证防篡改：在 Turso 控制台对该库执行 <code className="font-mono">UPDATE events SET action=&apos;x&apos; WHERE id=1;</code>{' '}
-        → 直接被触发器拒绝（events are append-only）。
-      </p>
     </div>
   );
 }

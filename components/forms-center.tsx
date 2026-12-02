@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Badge, Card, Empty, Th, Td, btnGhost, btnPrimary, inputCls, labelCls } from './ui';
+import { toCST } from '@/lib/format';
 
 interface Tpl {
   code: string;
@@ -201,7 +202,7 @@ export default function FormsCenter({
                         <Badge tone={st.tone}>{st.text}</Badge>
                       </Td>
                       <Td className="text-xs text-slate-500">{i.created_by}</Td>
-                      <Td className="text-xs text-slate-500">{i.created_at}</Td>
+                      <Td className="text-xs text-slate-500 tnum">{toCST(i.created_at)}</Td>
                       <Td className="text-xs">
                         <Link href={`/app/forms/${i.id}`} className="text-indigo-600 hover:text-indigo-800">
                           打开
