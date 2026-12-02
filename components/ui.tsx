@@ -5,13 +5,16 @@ export function Card({
   children,
   className = '',
   padded = true,
+  id,
 }: {
   children: ReactNode;
   className?: string;
   padded?: boolean;
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       className={`rounded-xl border border-slate-200 bg-white shadow-sm ${padded ? 'p-5' : ''} ${className}`}
     >
       {children}
@@ -84,9 +87,9 @@ export function Th({ children, className = '' }: { children?: ReactNode; classNa
   );
 }
 
-export function Td({ children, className = '' }: { children?: ReactNode; className?: string }) {
+export function Td({ children, className = '', title }: { children?: ReactNode; className?: string; title?: string }) {
   return (
-    <td className={`border-b border-slate-100 px-3 py-2 text-sm text-slate-700 ${className}`}>
+    <td title={title} className={`border-b border-slate-100 px-3 py-2 text-sm text-slate-700 ${className}`}>
       {children}
     </td>
   );

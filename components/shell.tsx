@@ -4,24 +4,43 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-const NAV = [
-  { href: '/app', label: '总览', hint: '待办与预警' },
-  { href: '/app/structure', label: '构型项', hint: '结构树与属性' },
-  { href: '/app/baselines', label: '基线', hint: '快照与冻结' },
-  { href: '/app/changes', label: '变更', hint: 'PR / CR / CN' },
-  { href: '/app/deviations', label: '偏离/让步', hint: '数量与时效' },
-  { href: '/app/records', label: '纪实台账', hint: '事件与实物' },
-  { href: '/app/forms', label: '受控表单', hint: '每步一张单' },
-  { href: '/app/flows', label: '流程配置', hint: '步骤与签字' },
-  { href: '/app/rules', label: '规则配置', hint: '内容口径' },
-];
+type NavItem = { href: string; label: string; lock?: boolean };
+type NavGroup = { title: string; items: NavItem[] };
+
+function groups(showConfig: boolean): NavGroup[] {
+  const g: NavGroup[] = [
+    { title: '构型', items: [
+      { href: '/app', label: '总览' },
+      { href: '/app/structure', label: '构型项' },
+      { href: '/app/baselines', label: '基线' },
+    ] },
+    { title: '变更', items: [
+      { href: '/app/changes', label: '变更' },
+      { href: '/app/problems', label: '问题报告' },
+      { href: '/app/deviations', label: '偏离 / 让步' },
+    ] },
+    { title: '台账与表单', items: [
+      { href: '/app/records', label: '台账中心' },
+      { href: '/app/trace', label: '追溯台账' },
+      { href: '/app/forms', label: '受控表单' },
+    ] },
+    { title: '管理', items: [
+      { href: '/app/flows', label: '流程配置' },
+      { href: '/app/rules', label: '规则配置' },
+      ...(showConfig ? [{ href: '/app/config', label: '配置中心', lock: true } as NavItem] : []),
+    ] },
+  ];
+  return g;
+}
 
 export default function Shell({
   children,
   user,
+  showConfig = true,
 }: {
   children: React.ReactNode;
   user: { name: string; roleLabel: string; tenantName: string };
+  showConfig?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -36,42 +55,67 @@ export default function Shell({
 
   return (
     <div className="flex min-h-screen">
-      <aside className="no-print hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block">
+      <aside className="no-print hidden w-56 shrink-0 border-r border-slate-200 bg-white md:flex md:flex-col">
         <div className="flex items-center gap-2 px-4 py-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
             CM
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold text-slate-800">构型管理平台</div>
             <div className="truncate text-[11px] text-slate-400">{user.tenantName}</div>
           </div>
+          <Link
+            href="/app/help"
+            title="帮助与说明"
+            aria-label="帮助与说明"
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition ${
+              pathname.startsWith('/app/help')
+                ? 'border-indigo-300 bg-indigo-50 text-indigo-600'
+                : 'border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600'
+            }`}
+          >
+            ?
+          </Link>
         </div>
 
-        <nav className="mt-2 space-y-0.5 px-2">
-          {NAV.map((item) => {
-            const active =
-              item.href === '/app' ? pathname === '/app' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
-                  active
-                    ? 'bg-indigo-50 font-medium text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <span>{item.label}</span>
-                <span className={`text-[10px] ${active ? 'text-indigo-400' : 'text-slate-300'}`}>
-                  {item.hint}
-                </span>
-              </Link>
-            );
-          })}
+        <nav className="mt-1 flex-1 space-y-4 overflow-y-auto px-2 pb-4">
+          {groups(showConfig).map((group) => (
+            <div key={group.title}>
+              <div className="px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                {group.title}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active =
+                    item.href === '/app' ? pathname === '/app' : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                        active
+                          ? 'bg-indigo-50 font-medium text-indigo-700'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {item.lock ? (
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"
+                          className={active ? 'text-indigo-400' : 'text-slate-300'}>
+                          <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                          <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" strokeWidth="1.4" />
+                        </svg>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className="mt-auto border-t border-slate-100 px-4 py-3 text-[11px] leading-5 text-slate-400">
-          数据全部虚构，仅用于演示
+        <div className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400">
+          全部数据为虚构演示值
         </div>
       </aside>
 
@@ -79,9 +123,10 @@ export default function Shell({
         <header className="no-print sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur">
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <span className="md:hidden font-semibold text-slate-700">CM</span>
-            <span className="hidden md:inline">当前通道：{user.tenantName}</span>
+            <span className="hidden md:inline">{user.tenantName}</span>
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/app/help" className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-sm text-slate-500 transition hover:border-slate-300 hover:text-slate-700 md:hidden" aria-label="帮助">?</Link>
             <div className="text-right">
               <div className="text-sm font-medium text-slate-800">{user.name}</div>
               <div className="text-[11px] text-slate-400">{user.roleLabel}</div>

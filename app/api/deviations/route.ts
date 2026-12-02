@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import { q1, insert } from '@/lib/db';
+import { q1, insert, exec } from '@/lib/db';
 import { handle, ok, requireUser, ApiError } from '@/lib/api';
 import { logEvent } from '@/lib/events';
 import { assertApprovedById, gateEnabled } from '@/lib/flow';
+import { nextId } from '@/lib/platform';
 import type { Ci } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -47,15 +48,23 @@ export async function POST(req: Request): Promise<Response> {
       [user.tenantId, d.kind, d.ci_pn, d.unit_sn || null, d.reason, d.qty_limit, iso, user.name],
     );
 
+    // 唯一编号走通用规则引擎；规则带版本，改后只影响新建单据
+    const code = await nextId(user.tenantId, d.kind === 'CONCESSION' ? 'CONCESSION' : 'DEVIATION');
+    await exec(
+      `INSERT INTO deviation_codes (tenant_id, deviation_id, code) VALUES (?,?,?)
+       ON CONFLICT(tenant_id, deviation_id) DO UPDATE SET code = excluded.code`,
+      [user.tenantId, id, code],
+    );
+
     await logEvent(
       user.tenantId,
       user.name,
       'DEVIATION_CREATE',
       'deviation',
       id,
-      `${d.kind === 'DEVIATION' ? '偏离' : '让步'}单：${d.ci_pn} 限 ${d.qty_limit} 件，有效期至 ${iso.slice(0, 10)}`,
+      `${code} ${d.kind === 'DEVIATION' ? '偏离' : '让步'}单：${d.ci_pn} 限 ${d.qty_limit} 件，有效期至 ${iso.slice(0, 10)}`,
     );
 
-    return ok({ id }, 201);
+    return ok({ id, code }, 201);
   });
 }

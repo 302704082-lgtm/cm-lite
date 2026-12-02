@@ -27,10 +27,7 @@ export default async function RecordsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="纪实台账"
-        desc="事件日志只追加：页面没有任何编辑按钮，数据库触发器直接拒绝 UPDATE / DELETE"
-      />
+      <PageHeader title="纪实台账" />
 
       <Card className="mb-5">
         <div className="mb-3">

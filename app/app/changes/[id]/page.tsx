@@ -15,6 +15,8 @@ import { Badge, Card, Empty, PageHeader, Td, Th } from '@/components/ui';
 import { CloseButton, ExecutePanel, SignPanel, ToCrButton } from '@/components/change-actions';
 import { getFlow, listInstances } from '@/lib/flow';
 import ChangeFlowPanel from '@/components/change-flow-panel';
+import ChangeExtras from '@/components/change-extras';
+import { listClosures, listArs, listMinutes, listMinuteNodes } from '@/lib/v4';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,10 +57,28 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
   }
 
   const rules = await getEffectiveRules(user.tenantId);
-  const [flowSteps, flowForms] = await Promise.all([
+  const [flowSteps, flowForms, closureRows, allArs, minuteRows, minuteNodes] = await Promise.all([
     getFlow(user.tenantId, 'CHANGE_FLOW'),
     listInstances(user.tenantId, { targetType: 'change', targetId: id }),
+    listClosures(user.tenantId, id),
+    listArs(user.tenantId),
+    listMinutes(user.tenantId, 'change', id),
+    listMinuteNodes(user.tenantId),
   ]);
+  const extras = {
+    closures: closureRows.map((c) => ({
+      impactKey: c.impactKey, impactLabel: c.impactLabel, needChange: c.needChange,
+      dept: c.dept, owner: c.owner, done: c.done, docNo: c.docNo,
+    })),
+    ars: allArs.filter((a) => a.changeId === id).map((a) => ({
+      id: a.id, code: a.code, conclusion: a.conclusion, status: a.status,
+    })),
+    minutes: minuteRows.map((m) => ({
+      id: m.id, code: m.code, nodeName: m.nodeName,
+      attachmentNo: m.attachmentNo, conclusion: m.conclusion,
+    })),
+    nodes: minuteNodes.map((n) => ({ nodeKey: n.nodeKey, nodeName: n.nodeName, required: n.required })),
+  };
   // 老单据（内置默认规则时代）存的是 interchange/wip 等旧键，新单据按配置存 i0/i1…
   // 两边兼容：单据里出现配置键就按配置清单显示，否则按老 9 项显示。
   const storedKeys = Object.keys(impact);
@@ -118,9 +138,7 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
             <Card padded={false}>
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
                 <div className="text-sm font-semibold text-slate-800">3F 与影响分析</div>
-                <span className="text-[11px] text-slate-400">
-                  按「{rules.name}」的影响项清单，{displayItems.length} 项逐项必选（R6）
-                </span>
+                <span className="text-[11px] text-slate-400">共 {displayItems.length} 项</span>
               </div>
               <div className="p-5">
                 <div className="mb-4 flex flex-wrap gap-2 text-xs">
@@ -206,6 +224,8 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
               </ul>
             </Card>
           ) : null}
+
+          <ChangeExtras changeId={id} impacts={displayItems} {...extras} />
         </div>
 
         <div className="space-y-5 lg:col-span-2">
@@ -286,10 +306,6 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
 
           {change.kind === 'PR' && change.status === 'OPEN' ? (
             <Card>
-              <div className="mb-2 text-sm font-semibold text-slate-800">下一步</div>
-              <p className="mb-3 text-xs leading-5 text-slate-500">
-                PR 只是「想改」，必须转成 CR 才会定级并生成审批链。拟制步由创建人自动签署，需具备设计工程师角色。
-              </p>
               <ToCrButton prId={change.id} />
             </Card>
           ) : null}
@@ -310,10 +326,9 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
 
           {change.kind === 'CR' && change.status === 'EXECUTED' ? (
             <Card>
-              <div className="mb-1 text-sm font-semibold text-slate-800">待关闭</div>
-              <p className="mb-3 text-xs leading-5 text-slate-500">
-                CN 已执行{change.verified ? '且验证通过' : '，但执行人未勾选验证通过'}。满足条件后关闭单据即闭环（R3）。
-              </p>
+              <div className="mb-3 text-sm font-semibold text-slate-800">
+                待关闭{change.verified ? ' · 已验证' : ''}
+              </div>
               <CloseButton changeId={change.id} />
             </Card>
           ) : null}
@@ -321,18 +336,14 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
           {change.status === 'REJECTED' ? (
             <Card className="border-rose-200 bg-rose-50/50">
               <div className="text-sm font-semibold text-rose-800">该单已驳回</div>
-              <p className="mt-1 text-xs leading-5 text-rose-700">
-                任一步驳回即整单终止。需要继续推进时，另起一张 CR 引用原 PR。
-              </p>
             </Card>
           ) : null}
 
           {change.status === 'CLOSED' ? (
             <Card className="border-emerald-200 bg-emerald-50/50">
-              <div className="text-sm font-semibold text-emerald-800">已闭环</div>
-              <p className="mt-1 text-xs leading-5 text-emerald-700">
-                关闭时间 {toCST(change.closed_at)}。全过程已写入纪实台账，不可修改。
-              </p>
+              <div className="text-sm font-semibold text-emerald-800">
+                已闭环 · {toCST(change.closed_at)}
+              </div>
             </Card>
           ) : null}
 

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { handle, ok, requireUser, toId, ApiError } from '@/lib/api';
 import { createCrFromPr } from '@/lib/change-service';
+import { q1 } from '@/lib/db';
+import { assertIdentifier } from '@/lib/platform';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +38,10 @@ export async function POST(
     const user = await requireUser();
     const { id: rawId } = await ctx.params;
     const prId = toId(rawId);
+    const pr = await q1<{ code: string }>(
+      `SELECT code FROM changes WHERE tenant_id = ? AND id = ?`, [user.tenantId, prId],
+    );
+    await assertIdentifier(user.tenantId, pr?.code, '转正式变更前');
 
     const body = await req.json().catch(() => null);
     const parsed = schema.safeParse(body);

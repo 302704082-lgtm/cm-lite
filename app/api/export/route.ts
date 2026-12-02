@@ -4,6 +4,7 @@ import { exportRows } from '@/lib/queries';
 import { logEvent } from '@/lib/events';
 import { CI_STATUS_NAMES, CHANGE_STATUS_NAMES } from '@/lib/constants';
 import { slotToLabel, getEffectiveRules } from '@/lib/profile';
+import { getTraceColumns } from '@/lib/platform';
 import type { Baseline } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -26,10 +27,10 @@ function esc(v: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
-/** 汇总每个构型项的：最新变更单、版本履历、记录完整性 */
+/** 汇总每个构型项的：最新变更单、版本履历、记录完整性，以及 v4 的 AR / 闭环 / 父单 */
 async function collect(tenantId: number) {
   const changes = await q<Row>(
-    `SELECT code, kind, title, ci_pn, new_pn, from_rev, to_rev, class_result, status, created_at
+    `SELECT code, kind, title, ci_pn, new_pn, from_rev, to_rev, class_result, status, created_at, parent_id
        FROM changes WHERE tenant_id = ? ORDER BY id DESC`,
     [tenantId],
   );
@@ -55,7 +56,32 @@ async function collect(tenantId: number) {
     if (!revByPn.has(pn)) revByPn.set(pn, []);
     revByPn.get(pn)!.push(r);
   }
-  return { lastChange, revByPn };
+
+  // v4 扩展：父单号（变更申请）、AR 验证、影响项闭环。表未升级时一律兜底为空。
+  const codeById = new Map<number, string>();
+  for (const c of changes) codeById.set(Number(c.id), s(c, 'code'));
+  let ars: Row[] = [];
+  let closures: Row[] = [];
+  try {
+    ars = await q<Row>(`SELECT change_id, code, conclusion FROM ars WHERE tenant_id = ?`, [tenantId]);
+  } catch { /* ignore */ }
+  try {
+    closures = await q<Row>(`SELECT change_id, done FROM impact_closures WHERE tenant_id = ?`, [tenantId]);
+  } catch { /* ignore */ }
+  const arByChange = new Map<number, Row[]>();
+  for (const a of ars) {
+    const id = Number(a.change_id);
+    arByChange.set(id, [...(arByChange.get(id) ?? []), a]);
+  }
+  const closureByChange = new Map<number, { done: number; total: number }>();
+  for (const c of closures) {
+    const id = Number(c.change_id);
+    const cur = closureByChange.get(id) ?? { done: 0, total: 0 };
+    cur.total += 1;
+    if (s(c, 'done') === 'YES' || s(c, 'done') === 'NA') cur.done += 1;
+    closureByChange.set(id, cur);
+  }
+  return { lastChange, revByPn, codeById, arByChange, closureByChange };
 }
 
 /** 导出《构型状态一览表》：默认 CSV（带 BOM）；mode=history 输出含版本履历链的可打印 HTML */
@@ -74,13 +100,10 @@ export async function GET(req: Request): Promise<Response> {
 
     const rows = await exportRows(baselineId);
     const rules = await getEffectiveRules(user.tenantId);
-    const { lastChange, revByPn } = await collect(user.tenantId);
+    const { lastChange, revByPn, codeById, arByChange, closureByChange } = await collect(user.tenantId);
+    const configured = (await getTraceColumns(user.tenantId)).filter((c) => Number(c.enabled) === 1);
 
-    const head = [
-      '编号 / 件号', '名称', '当前版本', '关联文件号', '文件版本',
-      '受控状态', '最新变更单号', '变更内容', '类别', '变更状态',
-      '版本数', '记录完整性', '责任部门 / 人',
-    ];
+    const head = configured.map((c) => c.colLabel);
     const lines = [head.join(',')];
     const bodyRows: string[][] = [];
 
@@ -89,21 +112,29 @@ export async function GET(req: Request): Promise<Response> {
       const ch = lastChange.get(pn);
       const revs = revByPn.get(pn) ?? [];
       const complete = revs.length > 0 ? '完整（含版本履历）' : '待补履历';
-      const cells = [
+      const changeId = ch ? Number(ch.id) : 0;
+      const ars = changeId ? (arByChange.get(changeId) ?? []) : [];
+      const closure = changeId ? closureByChange.get(changeId) : undefined;
+      const values: Record<string, string> = {
         pn,
-        s(r, 'ci_name') || pn,
-        s(r, 'ci_rev'),
-        s(r, 'doc_no') || '—',
-        s(r, 'doc_rev') || '—',
-        (CI_STATUS_NAMES[s(r, 'ci_status')] ?? s(r, 'ci_status')) || '—',
-        ch ? s(ch, 'code') : '—',
-        ch ? s(ch, 'title') : '—',
-        ch && s(ch, 'class_result') ? slotToLabel(rules, s(ch, 'class_result')) : '—',
-        ch ? (CHANGE_STATUS_NAMES[s(ch, 'status')] ?? s(ch, 'status')) : '—',
-        String(revs.length || 1),
+        name: s(r, 'ci_name') || pn,
+        rev: s(r, 'ci_rev'),
+        doc_no: s(r, 'doc_no') || '—',
+        doc_rev: s(r, 'doc_rev') || '—',
+        status: (CI_STATUS_NAMES[s(r, 'ci_status')] ?? s(r, 'ci_status')) || '—',
+        change_code: ch ? s(ch, 'code') : '—',
+        change_title: ch ? s(ch, 'title') : '—',
+        class_result: ch && s(ch, 'class_result') ? slotToLabel(rules, s(ch, 'class_result')) : '—',
+        change_status: ch ? (CHANGE_STATUS_NAMES[s(ch, 'status')] ?? s(ch, 'status')) : '—',
+        rev_count: String(revs.length || 1),
         complete,
-        '—',
-      ];
+        owner: '—',
+        ecr_code: ch && s(ch, 'parent_id') ? (codeById.get(Number(s(ch, 'parent_id'))) ?? '—') : '—',
+        ar_code: ars.length ? ars.map((a) => s(a, 'code')).join('、') : '—',
+        ar_conclusion: ars.length ? ars.map((a) => s(a, 'conclusion')).filter(Boolean).join('、') || '—' : '—',
+        closure: closure ? `${closure.done}/${closure.total}` : '—',
+      };
+      const cells = configured.map((c) => values[c.colKey] ?? '—');
       lines.push(cells.map(csvCell).join(','));
       bodyRows.push(cells);
     }

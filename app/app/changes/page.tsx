@@ -52,12 +52,12 @@ export default async function ChangesPage({
 
   return (
     <div>
-      <PageHeader title="变更" desc="变更唯一入口 PR → CR → CN；CR 的审批链挂在 CR 上" />
+      <PageHeader title="变更" />
 
       <GatePanel
         scene="CHANGE_REQUEST"
         title="变更申请与可行性评审（新建变更前必办）"
-        desc="变更不能「说建就建」：先提交申请单写清变更原因、变更前后方案、拟变更类别，组织可行性评审形成结论，检查单逐项判定，再经提出申请 → 可行性评审 → 批准立项三级签署。只有已批准的申请单才能发起正式变更单。"
+        desc=""
         instances={requestForms.map((f) => ({ id: f.id, code: f.code, title: f.title, status: f.status }))}
         enabled={gateOn}
       />

@@ -1,5 +1,7 @@
 import { handle, ok, requireUser, toId } from '@/lib/api';
 import { closeChange } from '@/lib/change-service';
+import { q1 } from '@/lib/db';
+import { assertIdentifier } from '@/lib/platform';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,7 +14,12 @@ export async function POST(
   return handle(async () => {
     const user = await requireUser();
     const { id: rawId } = await ctx.params;
-    await closeChange(user, toId(rawId));
+    const id = toId(rawId);
+    const row = await q1<{ code: string }>(
+      `SELECT code FROM changes WHERE tenant_id = ? AND id = ?`, [user.tenantId, id],
+    );
+    await assertIdentifier(user.tenantId, row?.code, '关闭单据前');
+    await closeChange(user, id);
     return ok();
   });
 }

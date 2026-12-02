@@ -20,13 +20,13 @@ export default async function NewChangePage({
   if (!pr) {
     return (
       <div>
-        <PageHeader title="变更定级向导" desc="向导必须从一张变更申请（PR）发起" />
+        <PageHeader title="变更定级向导" />
         <Empty>
           请先在
           <Link href="/app/changes" className="mx-1 text-indigo-600">
             变更列表
           </Link>
-          新建一张 PR，再点「转为 CR」进入定级向导。
+          新建一张变更申请，再进入定级向导。
         </Empty>
       </div>
     );
@@ -41,7 +41,7 @@ export default async function NewChangePage({
   if (p.status !== 'OPEN') {
     return (
       <div>
-        <PageHeader title="变更定级向导" desc={`${p.code} 当前状态不允许再转 CR`} />
+        <PageHeader title="变更定级向导" desc={p.code} />
         <Empty>
           该申请单状态为「{p.status}」，已转出或已关闭。
           <Link href={`/app/changes/${p.id}`} className="ml-1 text-indigo-600">
@@ -61,7 +61,7 @@ export default async function NewChangePage({
     <div>
       <PageHeader
         title="变更定级向导"
-        desc={`${p.code} · 三屏走完即生成审批链`}
+        desc={p.code}
         actions={
           <Link href={`/app/changes/${p.id}`} className="text-sm text-slate-500 hover:text-slate-700">
             ← 返回申请单

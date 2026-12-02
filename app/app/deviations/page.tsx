@@ -28,15 +28,12 @@ export default async function DeviationsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="偏离 / 让步"
-        desc="偏离＝投产前不改文件、限批次；让步＝制造中带缺陷放行、仅本批。数量上限与有效期必填（R8）"
-      />
+      <PageHeader title="偏离 / 让步" />
 
       <GatePanel
         scene="DEVIATION"
         title="偏离 / 让步申请单（登记生效前必办）"
-        desc="偏离与让步不是记一笔就完事：先提交申请单，写清类型、涉及构型项、适用范围与数量、有效期、补偿措施，检查「是否影响适航符合性」，再经提出申请 → 适航审查 → 批准三级签署。批准后才允许登记生效。"
+        desc=""
         instances={requestForms.map((f) => ({ id: f.id, code: f.code, title: f.title, status: f.status }))}
         enabled={gateOn}
       />

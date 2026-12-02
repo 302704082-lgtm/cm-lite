@@ -57,7 +57,7 @@ export default async function BaselineDetailPage({
       <GatePanel
         scene="BASELINE_RELEASE"
         title="基线发布申请单（冻结前必办）"
-        desc="冻结不是点一下就完成：先出一张申请单，把这份基线里要冻结的全部构型项及版本逐条列出来，检查单逐项判定（含问题报告 / 偏离许可状态），再由申请人、审核人、批准人按顺序签完。三签齐备后，「冻结」按钮才会放行。"
+        desc=""
         instances={releaseForms.map((f) => ({
           id: f.id,
           code: f.code,

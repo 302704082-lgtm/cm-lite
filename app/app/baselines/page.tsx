@@ -25,7 +25,7 @@ export default async function BaselinesPage() {
     <div>
       <PageHeader
         title="基线"
-        desc={`机型 ${model} · 基线是「经过验证的照片」，冻结后只能走变更`}
+        desc={`机型 ${model}`}
       />
 
       <div className="mb-5">

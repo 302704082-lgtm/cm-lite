@@ -60,7 +60,7 @@ export default async function StructurePage() {
     <div>
       <PageHeader
         title="构型项"
-        desc={`机型 ${model} · 共 ${cis.length} 项（不含已作废）· 按结构树层级缩进展示`}
+        desc={`机型 ${model} · 共 ${cis.length} 项`}
       />
 
       <div className="mb-5">

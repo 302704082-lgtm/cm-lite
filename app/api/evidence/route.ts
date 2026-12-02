@@ -3,6 +3,8 @@ import { handle, requireUser, ApiError } from '@/lib/api';
 import { getEffectiveRules, slotToLabel, baselineSlotToLabel, type EffectiveRules } from '@/lib/profile';
 import { logEvent } from '@/lib/events';
 import { CHANGE_KIND_NAMES, CHANGE_STATUS_NAMES, CI_STATUS_NAMES } from '@/lib/constants';
+import { evidenceExtras } from '@/lib/v4';
+import { getDocNames, kindName } from '@/lib/platform';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,11 +72,12 @@ async function material(
        FROM changes WHERE tenant_id = ? ORDER BY id DESC`,
       [tenantId],
     );
+    const names = await getDocNames(tenantId);
     return {
-      desc: '全部变更申请（PR）、变更单（CR）、变更通知（CN）及其定级与状态',
+      desc: '全部变更申请、变更单、变更通知及其定级与状态（界面名称来自名称字典）',
       headers: ['单号', '类型', '标题', '构型项', '原版本', '目标版本', '新件号', '类别', '状态', '提出人', '提出时间'],
       rows: rows.map((r) => [
-        s(r, 'code'), CHANGE_KIND_NAMES[s(r, 'kind')] ?? s(r, 'kind'), s(r, 'title'),
+        s(r, 'code'), kindName(names, s(r, 'kind')), s(r, 'title'),
         s(r, 'ci_pn'), s(r, 'from_rev'), s(r, 'to_rev'), s(r, 'new_pn'),
         slotToLabel(rules, s(r, 'class_result')), CHANGE_STATUS_NAMES[s(r, 'status')] ?? s(r, 'status'),
         s(r, 'created_by'), s(r, 'created_at'),
@@ -312,6 +315,57 @@ async function formsMaterial(tenantId: number): Promise<Material> {
   return { desc: '按制度出的每一张申请单，含检查单判定与逐级签署记录', headers: [], rows: [], html };
 }
 
+/** v4 固定追加的三章：会议纪要 / 问题报告与验证结论 / 追溯台账 */
+async function extraChapters(tenantId: number): Promise<Material[]> {
+  const { minutes, prs, ars, trace } = await evidenceExtras(tenantId);
+  const names = await getDocNames(tenantId);
+
+  const minutesMat: Material = {
+    desc: '挂在评审 / 发布节点的纪要证据位：编号、日期、结论与附件通道，模板按需选用',
+    headers: ['编号', '节点', '关联对象', '会议日期', '文件编号 / 上传通道', '结论', '登记人', '时间'],
+    rows: minutes.map((m) => [
+      m.code, m.nodeName, `${m.targetType} #${m.targetId || '—'}`, m.meetingDate || '—',
+      m.attachmentNo || '—', m.conclusion || '—', m.createdBy, m.createdAt,
+    ]),
+  };
+
+  const prMat: Material = {
+    desc: '制造 / 现场发现的问题报告（PR）及其处置关联；验证单据（AR）含方案、报告与结论',
+    headers: ['编号', '问题', '发现环节', 'SN / 批次 / 工位', '关联单据', '状态', '登记人', '时间'],
+    rows: prs.map((p) => [
+      p.code, p.title, p.source || '—',
+      [p.sn, p.batch, p.station].filter(Boolean).join(' / ') || '—',
+      p.links.map((l) => l.label).join('、') || '—',
+      p.status === 'CLOSED' ? '已关闭' : p.status === 'LINKED' ? '已关联' : '待处置',
+      p.createdBy, p.createdAt,
+    ]),
+  };
+
+  const arMat: Material = {
+    desc: '验证方案、验证报告与验证结论（台账 4 列链里原本缺的「结论」在此补齐）',
+    headers: ['编号', '是否需验证', '免验理由', '方案编号', '报告编号', '验证结论', '状态'],
+    rows: ars.map((a) => [
+      a.code, a.needVerify === 'YES' ? '需要验证' : '免验', a.exemptReason || '—',
+      a.planNo || '—', a.reportNo || '—', a.conclusion || '—', a.status,
+    ]),
+  };
+
+  const traceMat: Material = {
+    desc: '变更追溯台账：原因 / 是否需要验证 / 各部门文件是否需改 / 修改是否完毕 / 影响项闭环，全部来自主流程自动汇总',
+    headers: ['单号', '类型', '变更原因', '是否需要验证', '验证编号', '验证结论', '关联文件需改', '修改完毕', '影响项闭环', '状态'],
+    rows: trace.map((t) => [
+      t.code, kindName(names, t.kind), t.reason || '—',
+      t.needVerify === 'YES' ? '需要验证' : t.needVerify === 'NO' ? '免验' : '—',
+      t.arCode || '—', t.arConclusion || '—',
+      String(t.docNeeds || '—'), t.docNeeds ? `${t.docDone}/${t.docNeeds}` : '—',
+      t.closureTotal ? `${t.closureDone}/${t.closureTotal}` : '—',
+      CHANGE_STATUS_NAMES[t.status] ?? t.status,
+    ]),
+  };
+
+  return [minutesMat, prMat, arMat, traceMat];
+}
+
 function renderMaterial(no: number, name: string, m: Material): string {
   let body: string;
   if (m.html) {
@@ -361,12 +415,18 @@ export async function GET(req: Request): Promise<Response> {
       const m = await material(name, user.tenantId, baselineId, rules);
       sections.push(renderMaterial(i + 1, name, m));
     }
-    // 固定追加：按制度出的受控表单与签署记录（不依赖材料清单配置，避免漏项）
+    // 固定追加：受控表单与签署记录 + v4 四章（不依赖材料清单配置，避免漏项）
     const formName = '受控表单与签署记录';
     const formMat = await formsMaterial(user.tenantId);
     sections.push(renderMaterial(rules.evidence.length + 1, formName, formMat));
 
-    const toc = [...rules.evidence, formName]
+    const extras = await extraChapters(user.tenantId);
+    const extraNames = ['会议纪要与评审记录', '问题报告与验证结论', '验证单据与结论', '变更追溯台账'];
+    for (let i = 0; i < extras.length; i++) {
+      sections.push(renderMaterial(rules.evidence.length + 2 + i, extraNames[i], extras[i]));
+    }
+
+    const toc = [...rules.evidence, formName, ...extraNames]
       .map((name, i) => `<li><span>${i + 1}</span>${esc(name)}</li>`)
       .join('');
 
@@ -417,7 +477,7 @@ export async function GET(req: Request): Promise<Response> {
   <div class="meta">
     <div><b>机型</b>${esc(model)}</div>
     <div><b>生效规矩</b>${esc(rules.name)}${rules.enabled ? '（已启用）' : '（内置默认）'}</div>
-    <div><b>材料份数</b>${rules.evidence.length + 1} 份（含受控表单）</div>
+    <div><b>材料份数</b>${rules.evidence.length + 5} 份（含受控表单与追溯材料）</div>
     <div><b>生成时间</b>${esc(now)} UTC</div>
     <div><b>类别口径</b>${esc(rules.classes.map((c) => c.label).join(' / '))}</div>
     <div><b>基线口径</b>${esc(rules.baselines.map((b) => b.label).join(' / '))}</div>
@@ -439,7 +499,7 @@ ${sections.join('\n')}
       'EVIDENCE_EXPORT',
       'evidence_pack',
       String(baselineId ?? 0),
-      `导出「${rules.evidenceTitle}」：${rules.evidence.length} 份材料，按「${rules.name}」的目录顺序`,
+      `导出「${rules.evidenceTitle}」：${rules.evidence.length + 5} 份材料，按「${rules.name}」的目录顺序`,
     );
 
     return new Response(`\uFEFF${html}`, {

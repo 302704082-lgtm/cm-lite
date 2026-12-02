@@ -66,7 +66,6 @@ export default async function RulesPage() {
     <div>
       <PageHeader
         title="规则配置"
-        desc="把制度填成一张表。填完点「试跑」看能不能跑通，再点「启用」让全平台按这套规矩走。"
         actions={
           <Badge tone={active ? 'green' : blank ? 'gray' : 'blue'}>
             {active ? '已生效' : blank ? '当前：空白' : '当前：草稿'}

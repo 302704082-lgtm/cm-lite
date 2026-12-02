@@ -50,11 +50,7 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
     <div>
       <PageHeader
         title={`${ci.pn} · ${ci.name}`}
-        desc={
-          frozen
-            ? '该构型项出现在已冻结基线中：版本与状态只能由变更流程写入（R2）'
-            : '该构型项尚未进入冻结基线，但仍须通过变更流程改动版本'
-        }
+        desc={frozen ? '已冻结' : '未进入冻结基线'}
         actions={
           <Link href="/app/structure" className="text-sm text-slate-500 hover:text-slate-700">
             ← 返回结构树

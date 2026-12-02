@@ -100,10 +100,19 @@ export const CRITICALITY_NAMES: Record<string, string> = {
   IMPORTANT: '重要件',
 };
 
+// 内部槽位 PR/CR/CN 受数据库 CHECK 约束，不改动；
+// 界面显示名与显示代号由「名称字典」配置，这里的中文名只是字典未升级时的兜底。
 export const CHANGE_KIND_NAMES: Record<string, string> = {
   PR: '变更申请',
-  CR: '变更单',
+  CR: '变更',
   CN: '变更通知',
+};
+
+/** 内部槽位 → 可配置显示代号（默认口径，可在配置中心改） */
+export const CHANGE_KIND_CODES: Record<string, string> = {
+  PR: 'ECR',
+  CR: 'CR',
+  CN: 'ECN',
 };
 
 export const CHANGE_STATUS_NAMES: Record<string, string> = {

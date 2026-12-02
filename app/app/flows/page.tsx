@@ -39,16 +39,7 @@ export default async function FlowsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="流程配置"
-        desc="一共走几步、每步出哪张表、谁签字、哪些是闸门——都在这里改，改完立即生效，不用改代码、不用重新上线。"
-      />
-      <div className="mb-5 rounded-xl border border-amber-100 bg-amber-50/60 px-5 py-4 text-[13px] leading-6 text-slate-700">
-        <div className="mb-1 font-semibold text-amber-800">这是什么（大白话）</div>
-        「第一层规则配置」管的是<b>内容口径</b>（改分几类、件号怎么编、要交几份材料）。
-        这一页管的是<b>办事步骤</b>：先走哪一步、每步填哪张单子、谁签字、哪一步没过就不许往下走。
-        两张表配合起来，就是把纸面制度整套搬进系统。停用一张表单模板，它对应的闸门会自动失效，回到旧行为。
-      </div>
+      <PageHeader title="流程配置" />
       <FlowsEditor
         initialScenes={scenes}
         initialSteps={steps}

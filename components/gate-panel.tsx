@@ -23,7 +23,7 @@ const ST: Record<string, { text: string; tone: 'gray' | 'green' | 'amber' | 'red
 export default function GatePanel({
   scene,
   title,
-  desc,
+  desc: _desc,
   instances,
   targetType = '',
   targetId = 0,
@@ -85,7 +85,6 @@ export default function GatePanel({
           </Link>
         </div>
       </div>
-      <div className="mb-3 text-[12px] leading-5 text-slate-600">{desc}</div>
 
       {enabled && instances.length > 0 ? (
         <div className="mb-3 space-y-1">
@@ -112,11 +111,11 @@ export default function GatePanel({
         <div className="text-[11px] leading-5 text-slate-500">
           {enabled
             ? approved.length
-              ? '✅ 下面操作时选择对应的已批准单号即可通过闸门。'
+              ? '选择已批准单号即可继续。'
               : pending.length
-                ? `有 ${pending.length} 张单子待签署，签完才能继续。`
-                : '先新建一张，填完、检查单逐项判定、几个岗位按顺序签完，系统才放行。'
-            : '到「流程配置」启用对应模板后，这道闸门才会生效。'}
+                ? `${pending.length} 张待签署。`
+                : '尚无申请单。'
+            : '闸门未启用。'}
         </div>
         {enabled ? (
           <button className={btnPrimary} onClick={create} disabled={busy}>
