@@ -87,9 +87,9 @@ export function Th({ children, className = '' }: { children?: ReactNode; classNa
   );
 }
 
-export function Td({ children, className = '', title }: { children?: ReactNode; className?: string; title?: string }) {
+export function Td({ children, className = '', title, colSpan }: { children?: ReactNode; className?: string; title?: string; colSpan?: number }) {
   return (
-    <td title={title} className={`border-b border-slate-100 px-3 py-2 text-sm text-slate-700 ${className}`}>
+    <td title={title} colSpan={colSpan} className={`border-b border-slate-100 px-3 py-2 text-sm text-slate-700 ${className}`}>
       {children}
     </td>
   );

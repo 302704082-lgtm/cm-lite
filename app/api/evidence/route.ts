@@ -4,6 +4,7 @@ import { getEffectiveRules, slotToLabel, baselineSlotToLabel, type EffectiveRule
 import { logEvent } from '@/lib/events';
 import { CHANGE_KIND_NAMES, CHANGE_STATUS_NAMES, CI_STATUS_NAMES } from '@/lib/constants';
 import { evidenceExtras } from '@/lib/v4';
+import { listEvidenceSections, evidenceSectionData } from '@/lib/v5';
 import { getDocNames, kindName } from '@/lib/platform';
 
 export const runtime = 'nodejs';
@@ -426,7 +427,20 @@ export async function GET(req: Request): Promise<Response> {
       sections.push(renderMaterial(rules.evidence.length + 2 + i, extraNames[i], extras[i]));
     }
 
-    const toc = [...rules.evidence, formName, ...extraNames]
+    // v5：体系文件 / 构型审核 / 构型文件 + 词条联动带出的自定义章节
+    // 章节清单来自配置，按域开关过滤；关掉某个域，对应章节与菜单一起消失（以后小厂版删减）
+    const v5Sections = await listEvidenceSections(user.tenantId);
+    const v5Names = v5Sections.map((x) => x.title);
+    const baseNo = rules.evidence.length + 2 + extras.length;
+    for (let i = 0; i < v5Sections.length; i++) {
+      const d = await evidenceSectionData(user.tenantId, v5Sections[i].sourceKey);
+      sections.push(renderMaterial(baseNo + i, v5Sections[i].title, {
+        desc: d.desc, headers: d.headers, rows: d.rows,
+      }));
+    }
+    const total = rules.evidence.length + 1 + extras.length + v5Sections.length;
+
+    const toc = [...rules.evidence, formName, ...extraNames, ...v5Names]
       .map((name, i) => `<li><span>${i + 1}</span>${esc(name)}</li>`)
       .join('');
 
@@ -477,7 +491,7 @@ export async function GET(req: Request): Promise<Response> {
   <div class="meta">
     <div><b>机型</b>${esc(model)}</div>
     <div><b>生效规矩</b>${esc(rules.name)}${rules.enabled ? '（已启用）' : '（内置默认）'}</div>
-    <div><b>材料份数</b>${rules.evidence.length + 5} 份（含受控表单与追溯材料）</div>
+    <div><b>材料份数</b>${total} 份（含受控表单、追溯材料与体系材料）</div>
     <div><b>生成时间</b>${esc(now)} UTC</div>
     <div><b>类别口径</b>${esc(rules.classes.map((c) => c.label).join(' / '))}</div>
     <div><b>基线口径</b>${esc(rules.baselines.map((b) => b.label).join(' / '))}</div>
@@ -488,7 +502,7 @@ ${sections.join('\n')}
 <footer>
   说明：① 目录顺序、类别口径、基线口径均来自「规则配置」第一层，换一套规矩无需改代码。<br>
   ② 事件台账由数据库触发器保证只追加；审批记录与表单签署一经落库不可修改。<br>
-  ③ 最后一章「受控表单与签署记录」列出按制度出的每张申请单，点链接可单独打印归档。<br>
+  ③ 「受控表单与签署记录」一章列出按制度出的每张申请单，点链接可单独打印归档；体系文件、构型审核、构型文件等材料按客户层级自动收录。<br>
   ④ 本文件为系统自动生成的证据汇编，正式提交前请按本单位制度履行签署盖章手续。
 </footer>
 </body></html>`;
@@ -499,7 +513,7 @@ ${sections.join('\n')}
       'EVIDENCE_EXPORT',
       'evidence_pack',
       String(baselineId ?? 0),
-      `导出「${rules.evidenceTitle}」：${rules.evidence.length + 5} 份材料，按「${rules.name}」的目录顺序`,
+      `导出「${rules.evidenceTitle}」：${total} 份材料，按「${rules.name}」的目录顺序`,
     );
 
     return new Response(`\uFEFF${html}`, {

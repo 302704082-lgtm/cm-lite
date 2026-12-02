@@ -20,6 +20,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         tenantName: user.tenantName,
       }}
       showConfig={configOn(cfg, 'menu.config.visible')}
+      tier={{
+        plan: configOn(cfg, 'tier.plan'),
+        audit: configOn(cfg, 'tier.audit'),
+        doc: configOn(cfg, 'tier.doc'),
+      }}
     >
       {children}
     </Shell>

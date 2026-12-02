@@ -6,14 +6,21 @@ import { useState } from 'react';
 
 type NavItem = { href: string; label: string; lock?: boolean };
 type NavGroup = { title: string; items: NavItem[] };
+type Tier = { plan: boolean; audit: boolean; doc: boolean };
 
-function groups(showConfig: boolean): NavGroup[] {
+function groups(showConfig: boolean, tier: Tier): NavGroup[] {
+  const tierItems: NavItem[] = [
+    ...(tier.plan ? [{ href: '/app/plans', label: '体系文件' }] : []),
+    ...(tier.doc ? [{ href: '/app/docs', label: '构型文件' }] : []),
+    ...(tier.audit ? [{ href: '/app/audits', label: '构型审核' }] : []),
+  ];
   const g: NavGroup[] = [
     { title: '构型', items: [
       { href: '/app', label: '总览' },
       { href: '/app/structure', label: '构型项' },
       { href: '/app/baselines', label: '基线' },
     ] },
+    ...(tierItems.length ? [{ title: '体系', items: tierItems }] : []),
     { title: '变更', items: [
       { href: '/app/changes', label: '变更' },
       { href: '/app/problems', label: '问题报告' },
@@ -37,10 +44,12 @@ export default function Shell({
   children,
   user,
   showConfig = true,
+  tier = { plan: true, audit: true, doc: true },
 }: {
   children: React.ReactNode;
   user: { name: string; roleLabel: string; tenantName: string };
   showConfig?: boolean;
+  tier?: Tier;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -79,7 +88,7 @@ export default function Shell({
         </div>
 
         <nav className="mt-1 flex-1 space-y-4 overflow-y-auto px-2 pb-4">
-          {groups(showConfig).map((group) => (
+          {groups(showConfig, tier).map((group) => (
             <div key={group.title}>
               <div className="px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
                 {group.title}

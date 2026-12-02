@@ -5,12 +5,16 @@ import {
   CONFIG_DEFAULTS, setConfig, setPasscode, audit, previewId, getEffectiveIdRule,
   FALLBACK_NAMES, FALLBACK_COLUMNS,
 } from '@/lib/platform';
+import {
+  listCustomEntries, registerEntry, setEntryEnabled, addColumn, removeColumn, setTierPreset,
+} from '@/lib/v5';
 import { q1, exec } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const DOMAIN_KEYS = Object.keys(CONFIG_DEFAULTS);
+// tier.preset 是「客户层级标记」，不是开关，不进域开关页签
+const DOMAIN_KEYS = Object.keys(CONFIG_DEFAULTS).filter((k) => k !== 'tier.preset');
 
 export async function GET(): Promise<Response> {
   return handle(async () => {
@@ -24,10 +28,12 @@ export async function GET(): Promise<Response> {
     const cfg = await getConfig(user.tenantId);
     // 未解锁也能看到域开关，方便知道「这个入口存在」；明细与审计要解锁后才给
     if (!unlocked) {
-      return ok({ unlocked: false, cfg, domains: DOMAIN_KEYS, names: [], rules: [], columns: [], audit: [] });
+      return ok({ unlocked: false, cfg, domains: DOMAIN_KEYS, names: [], rules: [], columns: [], entries: [], audit: [] });
     }
-    const auditRows = await listAudit(user.tenantId, 60);
-    return ok({ unlocked: true, cfg, domains: DOMAIN_KEYS, names, rules, columns, audit: auditRows });
+    const [auditRows, entries] = await Promise.all([
+      listAudit(user.tenantId, 60), listCustomEntries(user.tenantId),
+    ]);
+    return ok({ unlocked: true, cfg, domains: DOMAIN_KEYS, names, rules, columns, entries, audit: auditRows });
   });
 }
 
@@ -130,6 +136,40 @@ export async function POST(req: Request): Promise<Response> {
       return ok({ ok: true });
     }
 
+    // 5b) 词条增删联动：新增一个词条，自动长出编号规则 / 一览表列 / 证据包章节
+    if (section === 'entry_add') {
+      const d = (body as { code?: string; nameZh?: string });
+      const entry = await registerEntry(user.tenantId, actor, {
+        code: String(d.code ?? ''), nameZh: String(d.nameZh ?? ''),
+      });
+      return ok({ entry }, 201);
+    }
+
+    // 5c) 停用 / 启用词条：四处一起收回或恢复，不物理删除
+    if (section === 'entry_toggle') {
+      const d = (body as { slot?: string; enabled?: boolean });
+      const slot = String(d.slot ?? '');
+      await setEntryEnabled(user.tenantId, actor, slot, !!d.enabled);
+      return ok();
+    }
+
+    // 5d) 一览表列增删（停用而非物理删，导出列同步）
+    if (section === 'column_add') {
+      const d = (body as { colKey?: string; colLabel?: string });
+      await addColumn(user.tenantId, actor, String(d.colKey ?? ''), String(d.colLabel ?? ''));
+      return ok();
+    }
+    if (section === 'column_remove') {
+      await removeColumn(user.tenantId, actor, String((body as { colKey?: string }).colKey ?? ''));
+      return ok();
+    }
+
+    // 5e) 客户层级一键切换：完整版 / 精简版（只是关域开关，不改代码）
+    if (section === 'tier_preset') {
+      await setTierPreset(user.tenantId, actor, String((body as { preset?: string }).preset ?? ''));
+      return ok();
+    }
+
     // 6) 回到默认：只重置配置层，绝不碰业务数据
     if (section === 'reset') {
       const before = await getConfig(user.tenantId);
@@ -152,6 +192,22 @@ export async function POST(req: Request): Promise<Response> {
           [user.tenantId, c.colKey, c.colLabel, 1, i + 1],
         );
       }
+      // v5：回到默认要真的恢复出厂——停用所有自定义词条（含联动出的列与证据包章节），
+      // 内置列重新启用、自定义列停用；词条本身保留在列表里可随时重新启用，不做物理删。
+      const customs = await listCustomEntries(user.tenantId);
+      for (const e of customs) {
+        if (e.enabled) await setEntryEnabled(user.tenantId, actor, e.slot, false);
+      }
+      await exec(
+        `UPDATE trace_columns SET enabled = 0
+          WHERE tenant_id = ? AND col_key NOT IN (${FALLBACK_COLUMNS.map(() => '?').join(',')})`,
+        [user.tenantId, ...FALLBACK_COLUMNS.map((c) => c.colKey)],
+      ).catch(() => {});
+      await exec(
+        `UPDATE evidence_sections SET enabled = CASE WHEN source_key = 'custom' THEN 0 ELSE 1 END
+          WHERE tenant_id = ?`,
+        [user.tenantId],
+      ).catch(() => {});
       await audit(user.tenantId, actor, 'DOMAIN', 'RESET_DEFAULTS', before, CONFIG_DEFAULTS);
       return ok({ ok: true });
     }

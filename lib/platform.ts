@@ -47,20 +47,25 @@ export async function getDocNames(tenantId: number): Promise<DocName[]> {
       `SELECT slot, code, name_zh AS nameZh, enabled FROM doc_types WHERE tenant_id = ? ORDER BY id`,
       [tenantId],
     );
+    // 只在「表完全没升级」时兜底；一旦有行就以表为准。
+    // v5 起不再自动补齐内置槽位——被停用的词条必须真的从列表里消失，否则「减词条」永远做不到。
     if (rows.length === 0) return FALLBACK_NAMES;
-    // 补齐字典里缺的槽位，避免某页查不到
-    const have = new Set(rows.map((r) => r.slot));
-    return [...rows, ...FALLBACK_NAMES.filter((f) => !have.has(f.slot))];
+    return rows;
   } catch {
     return FALLBACK_NAMES;
   }
 }
 
+/** 业务页面显示用：词条被停用后仍回退到内置中文名，避免界面冒出英文槽位 */
 export function nameBySlot(names: DocName[], slot: string): string {
-  return names.find((n) => n.slot === slot)?.nameZh ?? slot;
+  return names.find((n) => n.slot === slot)?.nameZh
+    ?? FALLBACK_NAMES.find((f) => f.slot === slot)?.nameZh
+    ?? slot;
 }
 export function codeBySlot(names: DocName[], slot: string): string {
-  return names.find((n) => n.slot === slot)?.code ?? slot;
+  return names.find((n) => n.slot === slot)?.code
+    ?? FALLBACK_NAMES.find((f) => f.slot === slot)?.code
+    ?? slot;
 }
 /** 给现有 changes.kind（PR/CR/CN）用的中文名 */
 export function kindName(names: DocName[], kind: string): string {
@@ -244,6 +249,8 @@ export const CONFIG_DEFAULTS: Record<string, string> = {
   'domain.gate': '1', 'domain.column': '1', 'menu.config.visible': '1',
   'gate.require_identifier': '1', 'features.problem_sn': '1',
   'features.minute_template': '1',
+  // v5：按域裁剪，默认完整版全开；以后小厂版只关开关，不改代码
+  'tier.plan': '1', 'tier.audit': '1', 'tier.doc': '1', 'tier.preset': 'full',
 };
 
 export async function getConfig(tenantId: number): Promise<Record<string, string>> {

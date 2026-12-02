@@ -134,9 +134,19 @@ def main():
     st, j = c.req('/api/config/unlock', {'action': 'unlock', 'passcode': 'config2026'})
     check('正确口令解锁配置中心', st == 200 and isinstance(j, dict) and j.get('unlocked') is True, f'{st} {j}'[:180])
     st, j = c.req('/api/config')
-    check('解锁后可读名称字典（12 类）', st == 200 and len(j.get('names', [])) == 12, str(len(j.get('names', []))))
-    check('解锁后可读编号规则（12 类）', st == 200 and len(j.get('rules', [])) == 12, str(len(j.get('rules', []))))
-    check('解锁后可读一览表列（17 列）', st == 200 and len(j.get('columns', [])) == 17, str(len(j.get('columns', []))))
+    # v5 起客户可自行新增词条，配置中心条数不再固定；回归只校验「出厂项仍在 + 新项不破坏」
+    check('解锁后可读名称字典（出厂项齐全）',
+          st == 200 and len(j.get('names', [])) >= 12
+          and {n['slot'] for n in j.get('names', [])} >= {'CHANGE_REQUEST', 'CHANGE', 'CHANGE_NOTICE', 'PROBLEM', 'VERIFY'},
+          str(len(j.get('names', []))))
+    check('解锁后可读编号规则（出厂项齐全）',
+          st == 200 and len(j.get('rules', [])) >= 12
+          and any(r['objectType'] == 'CHANGE' for r in j.get('rules', [])),
+          str(len(j.get('rules', []))))
+    check('解锁后可读一览表列（出厂项齐全）',
+          st == 200 and len(j.get('columns', [])) >= 17
+          and any(c['colKey'] == 'pn' for c in j.get('columns', [])),
+          str(len(j.get('columns', []))))
     check('配置改动只追加留痕', st == 200 and len(j.get('audit', [])) >= 1, str(len(j.get('audit', []))))
     names = {n['slot']: n for n in j.get('names', [])}
     check('名称字典 ECR＝变更申请', names.get('CHANGE_REQUEST', {}).get('code') == 'ECR'

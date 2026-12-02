@@ -10,6 +10,7 @@ type IdRule = {
   enabled: number; note: string;
 };
 type TraceCol = { colKey: string; colLabel: string; enabled: number; sortNo: number };
+type CustomEntry = { slot: string; code: string; nameZh: string; enabled: number };
 type AuditRow = { id: number; actor: string; domain: string; action: string; before_json: string | null; after_json: string | null; created_at: string };
 type ConfigPayload = {
   unlocked: boolean;
@@ -18,6 +19,7 @@ type ConfigPayload = {
   names: DocName[];
   rules: IdRule[];
   columns: TraceCol[];
+  entries: CustomEntry[];
   audit: AuditRow[];
 };
 
@@ -33,6 +35,7 @@ const DOMAIN_LABELS: Record<string, string> = {
   'domain.gate': '闸门开关与强度', 'domain.column': '一览表列',
   'menu.config.visible': '显示配置中心菜单', 'gate.require_identifier': '编号必填闸门',
   'features.problem_sn': '问题报告 SN / 批次 / 工位', 'features.minute_template': '会议纪要模板',
+  'tier.plan': '体系文件模块', 'tier.audit': '构型审核模块', 'tier.doc': '构型文件模块',
 };
 
 export default function ConfigCenter() {
@@ -44,9 +47,12 @@ export default function ConfigCenter() {
   const [names, setNames] = useState<DocName[]>([]);
   const [rules, setRules] = useState<IdRule[]>([]);
   const [columns, setColumns] = useState<TraceCol[]>([]);
+  const [entries, setEntries] = useState<CustomEntry[]>([]);
   const [editRule, setEditRule] = useState<IdRule | null>(null);
   const [samples, setSamples] = useState<string[]>([]);
   const [newPass, setNewPass] = useState('');
+  const [newEntry, setNewEntry] = useState({ code: '', nameZh: '' });
+  const [newCol, setNewCol] = useState({ key: '', label: '' });
 
   const flash = (tone: 'ok' | 'err', text: string) => {
     setMsg({ tone, text });
@@ -59,6 +65,7 @@ export default function ConfigCenter() {
       setNames(d.names);
       setRules(d.rules);
       setColumns(d.columns);
+      setEntries(d.entries ?? []);
     }
   }, []);
 
@@ -91,7 +98,7 @@ export default function ConfigCenter() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'lock' }),
     });
-    setData(null); setNames([]); setRules([]); setColumns([]);
+    setData(null); setNames([]); setRules([]); setColumns([]); setEntries([]);
     flash('ok', '已锁定');
   }
 
@@ -148,8 +155,9 @@ export default function ConfigCenter() {
 
   const cfg = data.cfg;
   const tabs = [
-    { key: 'domain', label: '域开关' }, { key: 'naming', label: '名称字典' },
-    { key: 'ident', label: '编号规则' }, { key: 'column', label: '一览表列' },
+    { key: 'domain', label: '域开关' }, { key: 'entries', label: '词条与裁剪' },
+    { key: 'naming', label: '名称字典' }, { key: 'ident', label: '编号规则' },
+    { key: 'column', label: '一览表列' },
     { key: 'audit', label: '改动留痕' }, { key: 'security', label: '访问与安全' },
   ];
 
@@ -200,6 +208,66 @@ export default function ConfigCenter() {
             <p className="mt-2 text-[11px] text-slate-400">只重置配置层；历史单据、事件与审批记录一律不动。</p>
           </div>
         </Card>
+      ) : null}
+
+      {/* 词条与裁剪 */}
+      {tab === 'entries' ? (
+        <div className="space-y-5">
+          <Card>
+            <div className="mb-4 text-sm font-semibold text-slate-800">客户层级</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button disabled={busy} className={cfg['tier.preset'] === 'lite' ? btnGhost : btnPrimary}
+                onClick={() => void post({ section: 'tier_preset', preset: 'full' }, '已切换为完整版')}>完整版</button>
+              <button disabled={busy} className={cfg['tier.preset'] === 'lite' ? btnPrimary : btnGhost}
+                onClick={() => void post({ section: 'tier_preset', preset: 'lite' }, '已切换为精简版')}>精简版</button>
+              <span className="ml-2 text-xs text-slate-500">当前：{cfg['tier.preset'] === 'lite' ? '精简版' : '完整版'}</span>
+            </div>
+          </Card>
+
+          <Card>
+            <div className="mb-4 text-sm font-semibold text-slate-800">新增词条</div>
+            <div className="grid gap-3 md:grid-cols-3">
+              <div><label className={labelCls}>显示代号</label>
+                <input className={inputCls} value={newEntry.code} placeholder="如 FCR"
+                  onChange={(e) => setNewEntry({ ...newEntry, code: e.target.value })} /></div>
+              <div><label className={labelCls}>中文名</label>
+                <input className={inputCls} value={newEntry.nameZh} placeholder="如 快改申请"
+                  onChange={(e) => setNewEntry({ ...newEntry, nameZh: e.target.value })} /></div>
+              <div className="flex items-end"><button disabled={busy || !newEntry.code || !newEntry.nameZh}
+                className={btnPrimary}
+                onClick={async () => {
+                  if (await post({ section: 'entry_add', code: newEntry.code, nameZh: newEntry.nameZh }, '词条已新增，编号 / 列 / 证据包章节同步生成'))
+                    setNewEntry({ code: '', nameZh: '' });
+                }}>新增</button></div>
+            </div>
+          </Card>
+
+          <Card padded={false}>
+            <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">自定义词条</div>
+            {entries.length === 0 ? <div className="px-5 py-8 text-center text-sm text-slate-400">（暂无自定义词条）</div> : (
+              <table className="w-full min-w-[560px] text-sm">
+                <thead className="border-b border-slate-100 bg-slate-50 text-left text-xs text-slate-500">
+                  <tr><th className="px-5 py-2 font-medium">显示代号</th><th className="px-5 py-2 font-medium">中文名</th>
+                    <th className="px-5 py-2 font-medium">内部槽位</th><th className="px-5 py-2 font-medium">状态</th>
+                    <th className="px-5 py-2 font-medium">操作</th></tr>
+                </thead>
+                <tbody>
+                  {entries.map((e) => (
+                    <tr key={e.slot} className="border-b border-slate-100">
+                      <td className="px-5 py-2 font-mono text-xs text-indigo-600">{e.code}</td>
+                      <td className="px-5 py-2">{e.nameZh}</td>
+                      <td className="px-5 py-2 font-mono text-[11px] text-slate-400">{e.slot}</td>
+                      <td className="px-5 py-2"><Badge tone={e.enabled ? 'green' : 'gray'}>{e.enabled ? '启用' : '已停用'}</Badge></td>
+                      <td className="px-5 py-2"><button disabled={busy} className="text-xs text-indigo-600 hover:text-indigo-800"
+                        onClick={() => void post({ section: 'entry_toggle', slot: e.slot, enabled: !e.enabled }, e.enabled ? '已停用' : '已启用')}>
+                        {e.enabled ? '停用' : '启用'}</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+        </div>
       ) : null}
 
       {/* 名称字典 */}
@@ -296,15 +364,36 @@ export default function ConfigCenter() {
           <div className="mb-4 text-sm font-semibold text-slate-800">状态一览表列</div>
           <div className="grid gap-2 md:grid-cols-2">
             {columns.map((c, i) => (
-              <label key={c.colKey} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2">
+              <div key={c.colKey} className={`flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 ${c.enabled ? '' : 'opacity-50'}`}>
                 <input className={`${inputCls} !py-1 text-sm`} value={c.colLabel}
                   onChange={(e) => setColumns((prev) => prev.map((x, j) => j === i ? { ...x, colLabel: e.target.value } : x))} />
                 <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={!!c.enabled}
                   onChange={(e) => setColumns((prev) => prev.map((x, j) => j === i ? { ...x, enabled: e.target.checked ? 1 : 0 } : x))} />
-              </label>
+                <button disabled={busy} className="shrink-0 text-xs text-slate-400 hover:text-rose-600"
+                  onClick={async () => {
+                    if (window.confirm(`停用列「${c.colLabel}」？导出与一览表将不再出现，可随时重新勾选启用。`))
+                      await post({ section: 'column_remove', colKey: c.colKey }, '列已停用');
+                  }}>移除</button>
+              </div>
             ))}
           </div>
           <div className="mt-4"><button disabled={busy} onClick={() => void post({ section: 'column', items: columns }, '列配置已保存')} className={btnPrimary}>保存</button></div>
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <div className="mb-2 text-sm font-semibold text-slate-800">新增一列</div>
+            <div className="grid gap-3 md:grid-cols-3">
+              <div><label className={labelCls}>列标识</label>
+                <input className={inputCls} value={newCol.key} placeholder="如 audit_result"
+                  onChange={(e) => setNewCol({ ...newCol, key: e.target.value })} /></div>
+              <div><label className={labelCls}>列标题</label>
+                <input className={inputCls} value={newCol.label} placeholder="如 审核结论"
+                  onChange={(e) => setNewCol({ ...newCol, label: e.target.value })} /></div>
+              <div className="flex items-end"><button disabled={busy || !newCol.key || !newCol.label} className={btnPrimary}
+                onClick={async () => {
+                  if (await post({ section: 'column_add', colKey: newCol.key, colLabel: newCol.label }, '列已新增'))
+                    setNewCol({ key: '', label: '' });
+                }}>新增列</button></div>
+            </div>
+          </div>
         </Card>
       ) : null}
 
