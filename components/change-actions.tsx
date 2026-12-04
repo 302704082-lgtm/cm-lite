@@ -42,22 +42,26 @@ function ErrorBox({ text }: { text: string }) {
   );
 }
 
-/** 签署面板：对所有登录用户可见可点，判定全在服务端（先 SoD 后角色） */
+/** 签署面板：对所有登录用户可见；不可签时置灰并说明原因，判定仍全在服务端（先 SoD 后角色） */
 export function SignPanel({
   changeId,
   stepNo,
   stepName,
   roleLabel,
   myRoleLabel,
+  blockReason,
 }: {
   changeId: number;
   stepNo: number;
   stepName: string;
   roleLabel: string;
   myRoleLabel: string;
+  /** null = 当前账号可签；否则为不可签的原因 */
+  blockReason: string | null;
 }) {
   const { busy, err, post } = usePost();
   const [comment, setComment] = useState('');
+  const canSign = blockReason === null;
 
   return (
     <div className={panelCls}>
@@ -71,21 +75,23 @@ export function SignPanel({
       <input
         className={inputCls}
         value={comment}
+        disabled={!canSign}
         onChange={(e) => setComment(e.target.value)}
         placeholder="例：接口影响已确认"
       />
       {err ? <ErrorBox text={err} /> : null}
+      {blockReason ? <div className="mt-3 text-xs text-slate-500">{blockReason}</div> : null}
       <div className="mt-3 flex gap-2">
         <button
           className={btnPrimary}
-          disabled={busy}
+          disabled={busy || !canSign}
           onClick={() => post(`/api/changes/${changeId}/sign`, { stepNo, decision: 'APPROVE', comment })}
         >
           {busy ? '提交中…' : '同意'}
         </button>
         <button
           className={btnDanger}
-          disabled={busy}
+          disabled={busy || !canSign}
           onClick={() => post(`/api/changes/${changeId}/sign`, { stepNo, decision: 'REJECT', comment })}
         >
           驳回

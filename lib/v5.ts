@@ -46,6 +46,9 @@ export const DOC_APPROVAL_NAMES: Record<string, string> = {
 export const DOC_ISSUE_NAMES: Record<string, string> = {
   DRAFT: '未发放', ISSUED: '已发放', RECALLED: '已回收',
 };
+export const AUDIT_STATUS_NAMES: Record<string, string> = {
+  DRAFT: '草稿', OPEN: '进行中', CLOSED: '已关闭',
+};
 
 function parseChecks(raw: unknown): AuditCheck[] {
   try {
@@ -151,7 +154,7 @@ export async function updateAudit(user: SessionUser, id: number, d: {
       d.auditor ?? cur.auditor, d.auditDate ?? cur.auditDate, user.tenantId, id],
   );
   await logEvent(user.tenantId, user.name, 'AUDIT_UPDATE', 'config_audit', id,
-    `审核记录更新：${d.status ? `状态 ${d.status}` : '检查项 / 结论'}`);
+    `审核记录更新：${d.status ? `状态改为 ${AUDIT_STATUS_NAMES[d.status] ?? d.status}` : '检查项 / 结论'}`);
 }
 
 // ------------------------------------------------------------
@@ -207,7 +210,7 @@ export async function setDocStatus(user: SessionUser, id: number, d: {
     [approval, issue, eff, user.tenantId, id],
   );
   await logEvent(user.tenantId, user.name, 'DOC_STATUS', 'config_doc', id,
-    `审批 ${approval} / 发放 ${issue}`);
+    `审批状态：${DOC_APPROVAL_NAMES[approval] ?? approval}；发放状态：${DOC_ISSUE_NAMES[issue] ?? issue}`);
 }
 
 // ------------------------------------------------------------

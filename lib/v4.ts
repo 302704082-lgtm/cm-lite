@@ -11,6 +11,16 @@ import type { SessionUser } from './session';
 
 type Row = Record<string, unknown>;
 const s = (r: Row, k: string): string => String(r[k] ?? '');
+/** 验证单据状态由「计划号 / 报告号 / 结论」推导而来，留痕时写中文 */
+const AR_STATUS_NAMES: Record<string, string> = {
+  DRAFT: '待安排', PLANNED: '已编验证计划', REPORTED: '已出验证报告', CLOSED: '已关闭',
+};
+/** 问题报告可关联的对象：表名（取单号用）与界面名称 */
+const PR_LINK_TARGETS: Record<string, { table: string; label: string }> = {
+  change: { table: 'changes', label: '变更' },
+  deviation: { table: 'deviations', label: '偏离 / 让步' },
+  ar: { table: 'ars', label: '验证' },
+};
 
 // ------------------------------------------------------------
 // 追溯台账：只读汇总，不新开手填表
@@ -170,7 +180,7 @@ export async function updateAr(
       patch.changeId === undefined ? currentChangeId : patch.changeId, status, id],
   );
   await logEvent(user.tenantId, user.name, 'AR_UPDATE', 'ar', id,
-    `${s(row, 'code')} 更新：${status}${conclusion.trim() ? ` · 结论 ${conclusion}` : ''}`);
+    `${s(row, 'code')} 更新：${AR_STATUS_NAMES[status] ?? status}${conclusion.trim() ? `；结论 ${conclusion}` : ''}`);
 }
 
 // ------------------------------------------------------------
@@ -387,7 +397,15 @@ export async function actOnPr(
       [user.tenantId, id, tt, tid],
     );
     await exec(`UPDATE prs SET status = 'LINKED' WHERE id = ?`, [id]);
-    await logEvent(user.tenantId, user.name, 'PR_LINK', 'problem', id, `${code} 关联 ${tt} #${tid}`);
+    // 留痕写对方单号，不写内部类型码与行号
+    const linked = await q1<Row>(
+      `SELECT code FROM ${PR_LINK_TARGETS[tt].table} WHERE tenant_id = ? AND id = ?`,
+      [user.tenantId, tid],
+    );
+    await logEvent(
+      user.tenantId, user.name, 'PR_LINK', 'problem', id,
+      `${code} 关联${PR_LINK_TARGETS[tt].label} ${linked ? s(linked, 'code') : `#${tid}`}`,
+    );
     return;
   }
 

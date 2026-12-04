@@ -57,6 +57,16 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
   }
 
   const rules = await getEffectiveRules(user.tenantId);
+  // 签署面板置灰原因，与服务端 signStep 的两道判定同序：先职责分离，后岗位
+  let signBlock: string | null = null;
+  if (pending) {
+    const signedHere = approvals.find((a) => a.signer_user_id === user.userId);
+    if (rules.switches.sod && signedHere) {
+      signBlock = `当前账号已签署本单第 ${signedHere.step_no} 步，本步须由另一位签署人完成`;
+    } else if (pending.role_code !== user.role) {
+      signBlock = '当前账号不属于本步签署岗位';
+    }
+  }
   const [flowSteps, flowForms, closureRows, allArs, minuteRows, minuteNodes] = await Promise.all([
     getFlow(user.tenantId, 'CHANGE_FLOW'),
     listInstances(user.tenantId, { targetType: 'change', targetId: id }),
@@ -317,6 +327,7 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
               stepName={pending.step_name}
               roleLabel={ROLE_NAMES[pending.role_code as RoleCode] ?? pending.role_code}
               myRoleLabel={ROLE_NAMES[user.role] ?? user.role}
+              blockReason={signBlock}
             />
           ) : null}
 
