@@ -156,7 +156,7 @@ export default function ConfigCenter() {
 
   const cfg = data.cfg;
   const tabs = [
-    { key: 'domain', label: '域开关' }, { key: 'entries', label: '词条与裁剪' },
+    { key: 'domain', label: '功能开关' }, { key: 'entries', label: '词条与裁剪' },
     { key: 'naming', label: '名称字典' }, { key: 'ident', label: '编号规则' },
     { key: 'column', label: '一览表列' },
     { key: 'audit', label: '改动留痕' }, { key: 'security', label: '访问与安全' },
@@ -197,14 +197,14 @@ export default function ConfigCenter() {
                   <div className="font-mono text-xs text-slate-400">{key}</div>
                 </div>
                 <input type="checkbox" checked={(cfg[key] ?? '0') === '1'} disabled={busy}
-                  onChange={(e) => void post({ section: 'domain', patch: { [key]: e.target.checked ? '1' : '0' } }, '域开关已更新')}
+                  onChange={(e) => void post({ section: 'domain', patch: { [key]: e.target.checked ? '1' : '0' } }, '功能开关已更新')}
                   className="h-4 w-4 accent-indigo-600" />
               </label>
             ))}
           </div>
           <div className="mt-5 border-t border-slate-100 pt-4">
             <button disabled={busy}
-              onClick={() => { if (window.confirm('回到默认会重置名称字典、域开关与列配置，业务数据不受影响。确认继续？')) void post({ section: 'reset' }, '已回到默认'); }}
+              onClick={() => { if (window.confirm('回到默认会重置名称字典、功能开关与列配置，业务数据不受影响。确认继续？')) void post({ section: 'reset' }, '已回到默认'); }}
               className={btnGhost}>回到默认</button>
           </div>
         </Card>
