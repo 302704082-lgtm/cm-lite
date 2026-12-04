@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { inputCls, labelCls, btnPrimary } from './ui';
+import { inputCls, labelCls, btnPrimary, panelCls } from './ui';
 
 export default function NewPrForm({
   model,
@@ -53,28 +53,23 @@ export default function NewPrForm({
   if (!open) {
     return (
       <button className={btnPrimary} onClick={() => setOpen(true)}>
-        + 新建变更申请
+        新建变更申请
       </button>
     );
   }
 
   return (
-    <div className="w-full rounded-xl border border-indigo-100 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <div className="text-sm font-semibold text-slate-800">新建变更申请</div>
-          <div className="text-[11px] text-slate-400">
-            {gateRequired ? '须关联一张已批准的《变更申请与可行性评审单》' : '变更唯一入口：变更申请 → 变更 → 变更通知'}
-          </div>
-        </div>
-        <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setOpen(false)}>
+    <div className={panelCls}>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="text-sm font-semibold text-slate-800">新建变更申请</div>
+        <button className="text-xs text-slate-500 hover:text-slate-700" onClick={() => setOpen(false)}>
           收起
         </button>
       </div>
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         {gateRequired ? (
           <div className="sm:col-span-2">
-            <label className={labelCls}>关联的已批准申请单 *（没签完不许建变更）</label>
+            <label className={labelCls}>关联的已批准申请单 *</label>
             <select name="request_form_id" className={inputCls} required defaultValue="">
               <option value="" disabled>
                 请选择
@@ -86,9 +81,7 @@ export default function NewPrForm({
               ))}
             </select>
             {approvedForms.length === 0 ? (
-              <div className="mt-1 text-[11px] text-amber-600">
-                目前没有已批准的申请单，请先用上面的按钮新建并完成三级签署。
-              </div>
+              <div className="mt-1 text-xs text-amber-600">暂无已批准的申请单</div>
             ) : null}
           </div>
         ) : null}
@@ -107,13 +100,13 @@ export default function NewPrForm({
         </div>
         <div>
           <label className={labelCls}>变更标题 *</label>
-          <input name="title" className={inputCls} required placeholder="例如：更换电机型号，功率提升 15%" />
+          <input name="title" className={inputCls} required placeholder="例：更换电机型号" />
         </div>
         <div className="sm:col-span-2">
           <label className={labelCls}>变更原因</label>
-          <input name="reason" className={inputCls} placeholder="一句话说明为什么要改" />
+          <input name="reason" className={inputCls} placeholder="说明变更原因" />
         </div>
-        <div className="sm:col-span-2 flex items-center justify-between">
+        <div className="flex items-center justify-between sm:col-span-2">
           <div className="text-xs text-rose-600">{msg}</div>
           <button type="submit" className={btnPrimary} disabled={busy}>
             {busy ? '提交中…' : '创建申请单'}

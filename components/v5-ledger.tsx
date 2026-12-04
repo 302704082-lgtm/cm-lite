@@ -96,7 +96,7 @@ export default function V5Ledger({ kind }: { kind: Kind }) {
       <PageHeader
         title={TITLES[kind]}
         actions={<button className={btnPrimary} onClick={() => setOpenForm((v) => !v)}>
-          {openForm ? '收起' : '＋ 新增'}
+          {openForm ? '收起' : '新增'}
         </button>}
       />
 

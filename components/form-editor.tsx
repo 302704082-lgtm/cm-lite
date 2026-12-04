@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Badge, Card, Th, Td, btnGhost, btnPrimary, inputCls, labelCls } from './ui';
+import { Badge, Card, CardHead, Th, Td, btnDanger, btnGhost, btnPrimary, inputCls, labelCls } from './ui';
+import { toCST } from '@/lib/format';
 
 interface FieldDef {
   key: string;
@@ -34,6 +35,9 @@ interface StepRow {
 }
 
 const RESULT_LABEL: Record<string, string> = { PENDING: '待判定', PASS: '符合', FAIL: '不符合', NA: '不适用' };
+
+const cellInput =
+  'h-7 w-full rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-900 outline-none transition focus:border-klein-600 focus:ring-2 focus:ring-klein-600/20 disabled:bg-slate-50 disabled:text-slate-500';
 
 export default function FormEditor(props: {
   id: number;
@@ -107,12 +111,12 @@ export default function FormEditor(props: {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <Card>
         <div className="mb-3 flex items-center justify-between">
-          <div className="text-sm font-semibold text-slate-800">一、基本信息</div>
-          <span className="text-[11px] text-slate-400">
-            创建 {props.createdAt}　·　提交 {props.submittedAt ?? '—'}　·　批准 {props.closedAt ?? '—'}
+          <div className="text-sm font-semibold text-slate-800">基本信息</div>
+          <span className="text-xs text-slate-500">
+            创建 {toCST(props.createdAt)}　·　提交 {toCST(props.submittedAt)}　·　批准 {toCST(props.closedAt)}
           </span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -159,10 +163,9 @@ export default function FormEditor(props: {
           ))}
         </div>
         {editable ? (
-          <div className="mt-4 flex items-center justify-between">
-            <span className="text-xs text-slate-400">带 * 为必填；空白项不允许提交</span>
+          <div className="mt-4 flex justify-end">
             <button className={btnGhost} onClick={save} disabled={busy}>
-              {busy ? '处理中…' : '保存内容'}
+              {busy ? '处理中…' : '保存'}
             </button>
           </div>
         ) : null}
@@ -170,9 +173,7 @@ export default function FormEditor(props: {
 
       {props.items.length ? (
         <Card padded={false}>
-          <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">
-            二、清单（{props.items.length} 项，由系统按当前状态自动带出）
-          </div>
+          <CardHead title={`清单（${props.items.length}）`} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px]">
               <thead>
@@ -198,9 +199,7 @@ export default function FormEditor(props: {
 
       {checks.length ? (
         <Card padded={false}>
-          <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">
-            {props.items.length ? '三' : '二'}、检查单（逐项判定，不允许留空白；不适用请选「不适用」）
-          </div>
+          <CardHead title="检查单" />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px]">
               <thead>
@@ -216,7 +215,7 @@ export default function FormEditor(props: {
                     <Td className="text-xs">{c.label}</Td>
                     <Td>
                       <select
-                        className="rounded border border-slate-300 px-2 py-1 text-xs"
+                        className={cellInput}
                         disabled={!editable}
                         value={c.result}
                         onChange={(e) => {
@@ -234,9 +233,9 @@ export default function FormEditor(props: {
                     </Td>
                     <Td>
                       <input
-                        className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                        className={cellInput}
                         disabled={!editable}
-                        placeholder="可填说明"
+                        placeholder="说明"
                         value={c.note ?? ''}
                         onChange={(e) => {
                           const next = checks.slice();
@@ -254,9 +253,7 @@ export default function FormEditor(props: {
       ) : null}
 
       <Card padded={false}>
-        <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">
-          签署（按顺序签，不可跳步；同一人不能签两步）
-        </div>
+        <CardHead title="签署" />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px]">
             <thead>
@@ -289,7 +286,7 @@ export default function FormEditor(props: {
                     )}
                   </Td>
                   <Td className="text-xs text-slate-500">{s.comment ?? '—'}</Td>
-                  <Td className="text-xs text-slate-400">{s.signed_at ?? '—'}</Td>
+                  <Td className="text-xs text-slate-500">{toCST(s.signed_at)}</Td>
                 </tr>
               ))}
             </tbody>
@@ -304,9 +301,7 @@ export default function FormEditor(props: {
 
         {editable ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs leading-5 text-slate-500">
-              提交后不能修改。系统会检查：必填项是否齐全、检查单是否逐项判定、有没有「不符合」项。
-            </div>
+            <div className="text-xs text-slate-500">提交后不可修改</div>
             <button className={btnPrimary} onClick={submit} disabled={busy}>
               {busy ? '处理中…' : '提交送签'}
             </button>
@@ -314,39 +309,30 @@ export default function FormEditor(props: {
         ) : signable ? (
           <div className="space-y-3">
             <div className="text-xs leading-5 text-slate-600">
-              下一步是第 <b>{props.nextStep}</b> 步「{props.steps.find((s) => s.step_no === props.nextStep)?.step_name}」，
-              需要岗位 <b>{props.nextRole}</b>。你当前的岗位是 <b>{props.currentRole}</b>。
-              {props.canSign ? '　✅ 你可以签署。' : '　（当前账号不是该岗位，切换对应账号登录后再签）'}
+              当前签署步骤：第 {props.nextStep} 步「{props.steps.find((s) => s.step_no === props.nextStep)?.step_name}」，
+              岗位：{props.nextRole}。当前账号岗位：{props.currentRole}。
+              {props.canSign ? '' : ' 岗位不符，无法签署。'}
             </div>
             <input
               className={inputCls}
-              placeholder="签署意见（可留空）"
+              placeholder="签署意见"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button className={btnPrimary} onClick={() => sign('APPROVE')} disabled={busy || !props.canSign}>
                 {busy ? '处理中…' : '同意'}
               </button>
-              <button
-                className={btnGhost + ' !border-rose-300 !text-rose-700'}
-                onClick={() => sign('REJECT')}
-                disabled={busy || !props.canSign}
-              >
+              <button className={btnDanger} onClick={() => sign('REJECT')} disabled={busy || !props.canSign}>
                 驳回
               </button>
-              <span className="text-[11px] text-slate-400">驳回后本单终止，需重新新建一张</span>
             </div>
           </div>
-        ) : (
-          <div className="text-xs leading-5 text-slate-600">
-            {props.status === 'APPROVED'
-              ? '✅ 本单已全部签署批准，可以作为后续操作的依据（冻结 / 建立变更 / 偏离生效），并可单独打印归档。'
-              : props.status === 'REJECTED'
-                ? '本单已被驳回，不能再签署。请重新新建一张申请单。'
-                : '本单当前状态不支持操作。'}
-          </div>
-        )}
+        ) : props.status === 'APPROVED' ? (
+          <div className="text-xs text-emerald-700">已批准</div>
+        ) : props.status === 'REJECTED' ? (
+          <div className="text-xs text-rose-700">已驳回</div>
+        ) : null}
       </Card>
     </div>
   );

@@ -69,16 +69,14 @@ export default function EditCiForm({
         <label className={labelCls}>备注</label>
         <input name="note" className={inputCls} defaultValue={note ?? ''} />
       </div>
-      <div className="sm:col-span-2 flex items-center justify-between">
+      <div className="flex items-center justify-between sm:col-span-2">
         <div className="text-xs">
           {msg ? (
             <span className={msg.type === 'ok' ? 'text-emerald-600' : 'text-rose-600'}>{msg.text}</span>
-          ) : (
-            <span className="text-slate-400">版本与状态不在此处修改（只读）</span>
-          )}
+          ) : null}
         </div>
         <button type="submit" className={btnPrimary} disabled={busy}>
-          {busy ? '保存中…' : '保存属性'}
+          {busy ? '保存中…' : '保存'}
         </button>
       </div>
     </form>

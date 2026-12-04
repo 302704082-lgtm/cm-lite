@@ -10,7 +10,7 @@ import {
   CRITICALITY_NAMES,
 } from '@/lib/constants';
 import { toCST } from '@/lib/format';
-import { Badge, Card, PageHeader, Th, Td, Empty } from '@/components/ui';
+import { Badge, Card, CardHead, PageHeader, Th, Td, Empty } from '@/components/ui';
 import EditCiForm from '@/components/edit-ci-form';
 
 export const dynamic = 'force-dynamic';
@@ -37,8 +37,8 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
     ['类型', CI_TYPE_NAMES[ci.type as keyof typeof CI_TYPE_NAMES] ?? ci.type],
     ['上级', ci.parent_pn ? <span key="p" className="font-mono text-xs">{ci.parent_pn}</span> : '—'],
     ['数量', ci.qty],
-    ['版本（只读）', <span key="rev" className="font-mono text-xs">{ci.rev}</span>],
-    ['状态（只读）', <Badge key="st" tone={ci.status === 'CONTROLLED' ? 'green' : ci.status === 'VOID' ? 'red' : 'amber'}>{CI_STATUS_NAMES[ci.status] ?? ci.status}</Badge>],
+    ['版本', <span key="rev" className="font-mono text-xs">{ci.rev}</span>],
+    ['状态', <Badge key="st" tone={ci.status === 'CONTROLLED' ? 'green' : ci.status === 'VOID' ? 'red' : 'amber'}>{CI_STATUS_NAMES[ci.status] ?? ci.status}</Badge>],
     ['关键性', CRITICALITY_NAMES[ci.criticality]],
     ['序列号管控', ci.sn_controlled ? '是' : '否'],
     ['责任人', ci.owner],
@@ -50,17 +50,17 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
     <div>
       <PageHeader
         title={`${ci.pn} · ${ci.name}`}
-        desc={frozen ? '已冻结' : '未进入冻结基线'}
+        desc={frozen ? '已纳入冻结基线' : '未纳入冻结基线'}
         actions={
           <Link href="/app/structure" className="text-sm text-slate-500 hover:text-slate-700">
-            ← 返回结构树
+            ← 返回构型项
           </Link>
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card padded={false}>
-          <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">属性</div>
+          <CardHead title="属性" />
           <table className="w-full">
             <tbody>
               {attrs.map(([k, v]) => (
@@ -73,12 +73,12 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
           </table>
         </Card>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card padded={false}>
-            <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">关联文件</div>
+            <CardHead title="关联文件" />
             <div className="p-3">
               {docs.length === 0 ? (
-                <Empty>未挂文件号</Empty>
+                <Empty>暂无</Empty>
               ) : (
                 <table className="w-full">
                   <thead>
@@ -103,7 +103,7 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
           </Card>
 
           <Card padded={false}>
-            <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">变更历史</div>
+            <CardHead title="变更历史" />
             <div className="p-3">
               {changes.length === 0 ? (
                 <Empty>暂无变更记录</Empty>
@@ -142,7 +142,7 @@ export default async function CiDetailPage({ params }: { params: Promise<{ pn: s
         </div>
       </div>
 
-      <Card className="mt-5">
+      <Card className="mt-4">
         <div className="mb-3 text-sm font-semibold text-slate-800">编辑属性</div>
         <EditCiForm pn={ci.pn} name={ci.name} owner={ci.owner} basis={ci.basis} note={ci.note} />
       </Card>

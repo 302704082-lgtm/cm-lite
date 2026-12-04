@@ -32,13 +32,13 @@ export default async function DeviationsPage() {
 
       <GatePanel
         scene="DEVIATION"
-        title="偏离 / 让步申请单（登记生效前必办）"
+        title="偏离 / 让步申请单"
         desc=""
         instances={requestForms.map((f) => ({ id: f.id, code: f.code, title: f.title, status: f.status }))}
         enabled={gateOn}
       />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <NewDeviationForm
           cis={cis.map((c) => ({ pn: c.pn, name: c.name }))}
           approvedForms={approved}
@@ -49,7 +49,7 @@ export default async function DeviationsPage() {
       <Card padded={false}>
         {items.length === 0 ? (
           <div className="p-5">
-            <Empty>还没有偏离或让步单据</Empty>
+            <Empty>暂无单据</Empty>
           </div>
         ) : (
           <div className="overflow-x-auto">

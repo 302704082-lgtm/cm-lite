@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 
 interface UserOption {
   id: number;
@@ -20,6 +19,9 @@ const ROLE_NAMES: Record<string, string> = {
   TECH_DIRECTOR: '技术分管',
   CCB_CHAIR: '构型管理委员会主任',
 };
+
+const field =
+  'h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-klein-600 focus:ring-2 focus:ring-klein-600/20';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -81,33 +83,50 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md">
-        <Link href="/" className="mb-6 block text-center text-sm text-slate-500 hover:text-slate-700">
-          ← 返回门面
-        </Link>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-          <div className="mb-6">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-                CM
-              </div>
-              <span className="text-base font-semibold text-slate-900">构型管理平台</span>
+    <main className="flex min-h-screen bg-white">
+      {/* 品牌区 */}
+      <aside className="relative hidden w-[44%] max-w-xl shrink-0 overflow-hidden bg-klein-600 text-white lg:block">
+        <div
+          aria-hidden="true"
+          className="absolute -left-28 top-1/2 h-[460px] w-[460px] -translate-y-1/2 rounded-full border-[72px] border-klein-700"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-36 -right-28 h-[380px] w-[380px] rounded-[56px] bg-klein-500/40"
+        />
+        <div className="relative flex h-full flex-col justify-between p-10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-sm font-bold tracking-tight text-klein-700">
+              CM
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              {step === 'tenant'
-                ? '第 1 层门禁 · 输入通道标识与通道密码'
-                : `第 2 层门禁 · ${tenantName}：选择用户并输入 PIN`}
-            </p>
+            <span className="text-base font-semibold">构型管理平台</span>
+          </div>
+          <div className="text-sm text-white/70">Configuration Management</div>
+        </div>
+      </aside>
+
+      <section className="flex flex-1 items-center justify-center px-6 py-10">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-klein-600 text-sm font-bold tracking-tight text-white">
+              CM
+            </div>
+            <span className="text-sm font-semibold text-slate-800">构型管理平台</span>
           </div>
 
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            {step === 'tenant' ? '登录' : tenantName}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {step === 'tenant' ? '输入通道标识与通道密码' : '选择用户并输入 PIN'}
+          </p>
+
           {step === 'tenant' ? (
-            <form onSubmit={submitTenant} className="space-y-4">
+            <form onSubmit={submitTenant} className="mt-6 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600">通道标识</label>
                 <input
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className={field}
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="demo"
@@ -117,27 +136,27 @@ export default function LoginPage() {
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600">通道密码</label>
                 <input
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className={field}
                   type="password"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="demo123"
                 />
               </div>
-              {err ? <p className="text-xs text-rose-600">{err}</p> : null}
+              {err ? <p className="text-[13px] text-rose-600">{err}</p> : null}
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 w-full rounded-md bg-klein-600 text-sm font-medium text-white transition hover:bg-klein-500 disabled:opacity-50"
               >
                 {busy ? '验证中…' : '进入通道'}
               </button>
             </form>
           ) : (
-            <form onSubmit={submitUser} className="space-y-4">
+            <form onSubmit={submitUser} className="mt-6 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600">选择用户</label>
-                <div className="max-h-64 space-y-1.5 overflow-auto rounded-lg border border-slate-200 p-1.5">
+                <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-1.5">
                   {users.map((u) => (
                     <button
                       key={u.id}
@@ -145,7 +164,7 @@ export default function LoginPage() {
                       onClick={() => setSelected(u.id)}
                       className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition ${
                         selected === u.id
-                          ? 'bg-indigo-50 text-indigo-900 ring-1 ring-inset ring-indigo-200'
+                          ? 'bg-klein-50 text-klein-700 ring-1 ring-inset ring-klein-200'
                           : 'text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -158,7 +177,7 @@ export default function LoginPage() {
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-600">PIN</label>
                 <input
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-[0.3em] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className={`${field} tracking-[0.3em]`}
                   type="password"
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
@@ -166,11 +185,11 @@ export default function LoginPage() {
                   maxLength={8}
                 />
               </div>
-              {err ? <p className="text-xs text-rose-600">{err}</p> : null}
+              {err ? <p className="text-[13px] text-rose-600">{err}</p> : null}
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="h-9 w-full rounded-md bg-klein-600 text-sm font-medium text-white transition hover:bg-klein-500 disabled:opacity-50"
               >
                 {busy ? '登录中…' : '登录'}
               </button>
@@ -180,18 +199,16 @@ export default function LoginPage() {
                   setStep('tenant');
                   setErr(null);
                 }}
-                className="w-full text-xs text-slate-500 hover:text-slate-700"
+                className="w-full text-center text-xs text-slate-500 hover:text-slate-700"
               >
                 返回上一步
               </button>
             </form>
           )}
-        </div>
 
-        <p className="mt-5 text-center text-[11px] leading-5 text-slate-400">
-          演示租户：demo / demo123，PIN 统一 1234。全部数据虚构。
-        </p>
-      </div>
+          <p className="mt-8 text-center text-xs text-slate-400">演示通道 demo / demo123　PIN 1234</p>
+        </div>
+      </section>
     </main>
   );
 }

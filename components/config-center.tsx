@@ -138,7 +138,7 @@ export default function ConfigCenter() {
           </svg>
           <h2 className="text-base font-semibold text-slate-900">配置中心</h2>
         </div>
-        <p className="mb-5 text-sm text-slate-500">此入口需要访问口令。解锁后所有改动都会留痕，并可一键回到默认。</p>
+        <p className="mb-5 text-sm text-slate-500">此入口需要访问口令。</p>
         <form onSubmit={unlock} className="space-y-3">
           <div>
             <label className={labelCls}>访问口令</label>
@@ -188,13 +188,13 @@ export default function ConfigCenter() {
       {/* 域开关 */}
       {tab === 'domain' ? (
         <Card>
-          <div className="mb-4 text-sm font-semibold text-slate-800">四个可独立开关的域</div>
+          <div className="mb-4 text-sm font-semibold text-slate-800">功能开关</div>
           <div className="grid gap-3 md:grid-cols-2">
             {Object.entries(DOMAIN_LABELS).map(([key, label]) => (
               <label key={key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2.5">
                 <div>
                   <div className="text-sm text-slate-700">{label}</div>
-                  <div className="font-mono text-[11px] text-slate-400">{key}</div>
+                  <div className="font-mono text-xs text-slate-400">{key}</div>
                 </div>
                 <input type="checkbox" checked={(cfg[key] ?? '0') === '1'} disabled={busy}
                   onChange={(e) => void post({ section: 'domain', patch: { [key]: e.target.checked ? '1' : '0' } }, '域开关已更新')}
@@ -206,7 +206,6 @@ export default function ConfigCenter() {
             <button disabled={busy}
               onClick={() => { if (window.confirm('回到默认会重置名称字典、域开关与列配置，业务数据不受影响。确认继续？')) void post({ section: 'reset' }, '已回到默认'); }}
               className={btnGhost}>回到默认</button>
-            <p className="mt-2 text-[11px] text-slate-400">只重置配置层；历史单据、事件与审批记录一律不动。</p>
           </div>
         </Card>
       ) : null}
@@ -257,7 +256,7 @@ export default function ConfigCenter() {
                     <tr key={e.slot} className="border-b border-slate-100">
                       <td className="px-5 py-2 font-mono text-xs text-indigo-600">{e.code}</td>
                       <td className="px-5 py-2">{e.nameZh}</td>
-                      <td className="px-5 py-2 font-mono text-[11px] text-slate-400">{e.slot}</td>
+                      <td className="px-5 py-2 font-mono text-xs text-slate-400">{e.slot}</td>
                       <td className="px-5 py-2"><Badge tone={e.enabled ? 'green' : 'gray'}>{e.enabled ? '启用' : '已停用'}</Badge></td>
                       <td className="px-5 py-2"><button disabled={busy} className="text-xs text-indigo-600 hover:text-indigo-800"
                         onClick={() => void post({ section: 'entry_toggle', slot: e.slot, enabled: !e.enabled }, e.enabled ? '已停用' : '已启用')}>
@@ -274,8 +273,7 @@ export default function ConfigCenter() {
       {/* 名称字典 */}
       {tab === 'naming' ? (
         <Card>
-          <div className="mb-1 text-sm font-semibold text-slate-800">名称字典</div>
-          <p className="mb-4 text-xs text-slate-500">界面优先显示中文名；代号可改，内部槽位不变。改完保存即可全局生效。</p>
+          <div className="mb-4 text-sm font-semibold text-slate-800">名称字典</div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead><tr className="border-b border-slate-200 text-left text-xs text-slate-500">
@@ -286,7 +284,7 @@ export default function ConfigCenter() {
               <tbody>
                 {names.map((n, i) => (
                   <tr key={n.slot} className="border-b border-slate-100">
-                    <td className="py-2 pr-3 font-mono text-[11px] text-slate-400">{n.slot}</td>
+                    <td className="py-2 pr-3 font-mono text-xs text-slate-400">{n.slot}</td>
                     <td className="py-2 pr-3">
                       <input value={n.code} className={`${inputCls} !w-24 !py-1 font-mono text-xs`}
                         onChange={(e) => setNames((prev) => prev.map((x, j) => j === i ? { ...x, code: e.target.value } : x))} />
@@ -307,8 +305,7 @@ export default function ConfigCenter() {
       {/* 编号规则 */}
       {tab === 'ident' ? (
         <Card>
-          <div className="mb-1 text-sm font-semibold text-slate-800">通用编号规则</div>
-          <p className="mb-4 text-xs text-slate-500">每次保存生成一个新版本，已发出的旧单号不回溯；草稿可空，进审批 / 冻结 / 关闭时闸门强制补齐。</p>
+          <div className="mb-4 text-sm font-semibold text-slate-800">通用编号规则</div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead><tr className="border-b border-slate-200 text-left text-xs text-slate-500">
@@ -319,9 +316,9 @@ export default function ConfigCenter() {
               <tbody>
                 {rules.map((r) => (
                   <tr key={`${r.objectType}-${r.version}`} className={`border-b border-slate-100 ${r.enabled ? '' : 'opacity-45'}`}>
-                    <td className="py-2 pr-3"><div className="font-mono text-[11px] text-slate-500">{r.objectType}</div><div className="text-xs text-slate-700">{names.find((n) => n.slot === r.objectType)?.nameZh ?? ''}</div></td>
+                    <td className="py-2 pr-3"><div className="font-mono text-xs text-slate-500">{r.objectType}</div><div className="text-xs text-slate-700">{names.find((n) => n.slot === r.objectType)?.nameZh ?? ''}</div></td>
                     <td className="py-2 pr-3 font-mono text-xs text-indigo-600">{r.prefix}</td>
-                    <td className="py-2 pr-3 font-mono text-[11px] text-slate-500">{r.prefix}{r.sep}{r.useYear ? '2026' : ''}{r.sep}{String(r.seqStart).padStart(r.seqWidth, '0')}</td>
+                    <td className="py-2 pr-3 font-mono text-xs text-slate-500">{r.prefix}{r.sep}{r.useYear ? '2026' : ''}{r.sep}{String(r.seqStart).padStart(r.seqWidth, '0')}</td>
                     <td className="py-2 pr-3 text-xs text-slate-500">v{r.version}{r.enabled ? '' : '（停用）'}</td>
                     <td className="py-2 pr-3 text-xs text-slate-500">{r.effectiveFrom}</td>
                     <td className="py-2"><button className="text-xs text-indigo-600 hover:text-indigo-800" onClick={() => { setEditRule({ ...r }); setSamples([]); }}>编辑</button></td>
@@ -346,12 +343,12 @@ export default function ConfigCenter() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button className={btnGhost} onClick={() => void preview(editRule)}>试跑看示例</button>
+                <button className={btnGhost} onClick={() => void preview(editRule)}>预览</button>
                 {samples.length ? <span className="font-mono text-xs text-slate-600">{samples.join('　/　')}</span> : null}
               </div>
               <div className="mt-4 flex gap-2">
                 <button disabled={busy} className={btnPrimary}
-                  onClick={async () => { if (await post({ section: 'ident', item: editRule }, `已生成 v${editRule.version + 1} 规则（旧单号不变）`)) setEditRule(null); }}>保存为新版本</button>
+                  onClick={async () => { if (await post({ section: 'ident', item: editRule }, `已保存为 v${editRule.version + 1}`)) setEditRule(null); }}>保存为新版本</button>
                 <button className={btnGhost} onClick={() => { setEditRule(null); setSamples([]); }}>取消</button>
               </div>
             </div>
@@ -401,7 +398,7 @@ export default function ConfigCenter() {
       {/* 审计 */}
       {tab === 'audit' ? (
         <Card padded={false}>
-          <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">改动留痕（只追加）</div>
+          <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">改动留痕</div>
           <div className="max-h-[520px] overflow-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="sticky top-0 bg-slate-50"><tr className="text-left text-xs text-slate-500">
@@ -412,11 +409,11 @@ export default function ConfigCenter() {
               <tbody>
                 {data.audit.map((a) => (
                   <tr key={a.id} className="border-b border-slate-100">
-                    <td className="px-4 py-2 font-mono text-[11px] text-slate-500 tnum">{toCST(a.created_at)}</td>
+                    <td className="px-4 py-2 font-mono text-xs text-slate-500 tnum">{toCST(a.created_at)}</td>
                     <td className="px-4 py-2 text-xs text-slate-700">{a.actor}</td>
-                    <td className="px-4 py-2 font-mono text-[11px] text-indigo-600">{a.domain}</td>
+                    <td className="px-4 py-2 font-mono text-xs text-indigo-600">{a.domain}</td>
                     <td className="px-4 py-2 text-xs text-slate-700">{a.action}</td>
-                    <td className="max-w-[240px] truncate px-4 py-2 font-mono text-[11px] text-slate-400" title={a.after_json ?? ''}>{a.after_json ?? '—'}</td>
+                    <td className="max-w-[240px] truncate px-4 py-2 font-mono text-xs text-slate-400" title={a.after_json ?? ''}>{a.after_json ?? '—'}</td>
                   </tr>
                 ))}
                 {data.audit.length === 0 ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-400">暂无改动记录</td></tr> : null}
@@ -435,11 +432,6 @@ export default function ConfigCenter() {
               <input type="password" className={inputCls} value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="留空不修改" /></div>
             <button disabled={busy || !newPass} className={btnPrimary}
               onClick={async () => { if (await post({ section: 'passcode', passcode: newPass }, '口令已更新')) setNewPass(''); }}>更新口令</button>
-          </div>
-          <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-600">
-            <div className="mb-1 font-semibold text-slate-700">改动纪律</div>
-            改规矩只影响新建单据 · 历史数据一律不动 · 所有改动只追加留痕 · 随时可回到默认<br />
-            小厂部署时把「显示配置中心菜单」关掉，这个入口会完全隐藏。
           </div>
         </Card>
       ) : null}

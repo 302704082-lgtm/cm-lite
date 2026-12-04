@@ -36,7 +36,7 @@ export default function HelpToc({ topics }: { topics: { topicKey: string; title:
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
-            <span className="mr-2 text-[11px] text-slate-400">{String(i + 1).padStart(2, '0')}</span>
+            <span className="mr-2 text-xs text-slate-400">{String(i + 1).padStart(2, '0')}</span>
             {t.title}
           </a>
         ))}

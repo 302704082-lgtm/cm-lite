@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { inputCls, labelCls, btnPrimary } from './ui';
+import { inputCls, labelCls, btnPrimary, panelCls } from './ui';
 
 export default function NewDeviationForm({
   cis,
@@ -55,23 +55,23 @@ export default function NewDeviationForm({
   if (!open) {
     return (
       <button className={btnPrimary} onClick={() => setOpen(true)}>
-        + 新建偏离 / 让步
+        新建偏离 / 让步
       </button>
     );
   }
 
   return (
-    <div className="w-full rounded-xl border border-indigo-100 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
+    <div className={panelCls}>
+      <div className="mb-3 flex items-center justify-between">
         <div className="text-sm font-semibold text-slate-800">新建偏离 / 让步</div>
-        <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setOpen(false)}>
+        <button className="text-xs text-slate-500 hover:text-slate-700" onClick={() => setOpen(false)}>
           收起
         </button>
       </div>
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         {gateRequired ? (
           <div className="sm:col-span-2">
-            <label className={labelCls}>关联的已批准申请单 *（没签完不许生效）</label>
+            <label className={labelCls}>关联的已批准申请单 *</label>
             <select name="request_form_id" className={inputCls} required defaultValue="">
               <option value="" disabled>
                 请选择
@@ -83,17 +83,15 @@ export default function NewDeviationForm({
               ))}
             </select>
             {approvedForms.length === 0 ? (
-              <div className="mt-1 text-[11px] text-amber-600">
-                目前没有已批准的申请单，请先用上面的按钮新建并完成三级签署。
-              </div>
+              <div className="mt-1 text-xs text-amber-600">暂无已批准的申请单</div>
             ) : null}
           </div>
         ) : null}
         <div>
           <label className={labelCls}>类型</label>
           <select name="kind" className={inputCls} defaultValue="DEVIATION">
-            <option value="DEVIATION">偏离（投产前，不改文件，限批次）</option>
-            <option value="CONCESSION">让步（制造中，带缺陷放行，仅本批）</option>
+            <option value="DEVIATION">偏离</option>
+            <option value="CONCESSION">让步</option>
           </select>
         </div>
         <div>
@@ -111,27 +109,25 @@ export default function NewDeviationForm({
         </div>
         <div>
           <label className={labelCls}>涉及整机序列号</label>
-          <input name="unit_sn" className={inputCls} placeholder="EX-01-A01（可空）" />
+          <input name="unit_sn" className={inputCls} placeholder="EX-01-A01" />
         </div>
         <div>
-          <label className={labelCls}>数量上限 *（R8）</label>
+          <label className={labelCls}>数量上限 *</label>
           <input name="qty_limit" type="number" min={1} className={inputCls} defaultValue={1} required />
         </div>
         <div>
-          <label className={labelCls}>有效期至 *（R8）</label>
+          <label className={labelCls}>有效期至 *</label>
           <input name="expire_at" type="date" className={inputCls} required />
         </div>
         <div className="sm:col-span-2">
           <label className={labelCls}>原因与处置 *</label>
           <input name="reason" className={inputCls} required placeholder="超差项、影响评估、处置方式" />
         </div>
-        <div className="sm:col-span-2 flex items-center justify-between">
+        <div className="flex items-center justify-between sm:col-span-2">
           <div className="text-xs">
             {msg ? (
               <span className={msg.type === 'ok' ? 'text-emerald-600' : 'text-rose-600'}>{msg.text}</span>
-            ) : (
-              <span className="text-slate-400">数量上限与有效期缺一不可；过期单据在列表标红并计入总览预警</span>
-            )}
+            ) : null}
           </div>
           <button type="submit" className={btnPrimary} disabled={busy}>
             {busy ? '提交中…' : '创建'}

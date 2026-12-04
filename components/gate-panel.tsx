@@ -19,11 +19,10 @@ const ST: Record<string, { text: string; tone: 'gray' | 'green' | 'amber' | 'red
   REJECTED: { text: '已驳回', tone: 'red' },
 };
 
-/** 通用「申请闸门」面板：出现在冻结 / 新建变更 / 新建偏离之前 */
+/** 申请闸门面板：出现在冻结 / 新建变更 / 新建偏离之前 */
 export default function GatePanel({
   scene,
   title,
-  desc: _desc,
   instances,
   targetType = '',
   targetId = 0,
@@ -32,7 +31,8 @@ export default function GatePanel({
 }: {
   scene: string;
   title: string;
-  desc: string;
+  /** 兼容旧调用：页面上不再显示说明文字 */
+  desc?: string;
   instances: Item[];
   targetType?: string;
   targetId?: number;
@@ -44,7 +44,6 @@ export default function GatePanel({
   const [err, setErr] = useState<string | null>(null);
 
   const approved = instances.filter((i) => i.status === 'APPROVED');
-  const pending = instances.filter((i) => i.status === 'SUBMITTED' || i.status === 'DRAFT');
 
   async function create() {
     setBusy(true);
@@ -62,43 +61,60 @@ export default function GatePanel({
       }
       router.push(`/app/forms/${d.id}`);
     } catch {
-      setErr('网络异常');
+      setErr('网络异常，请重试');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className={`mb-5 rounded-xl border px-5 py-4 ${enabled ? 'border-indigo-100 bg-indigo-50/50' : 'border-slate-200 bg-slate-50'}`}>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-semibold text-slate-800">{title}</div>
+    <div
+      className={`mb-4 rounded-lg border px-4 py-3 ${
+        enabled ? 'border-klein-200 bg-klein-50/50' : 'border-slate-200 bg-slate-50'
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-slate-800">{title}</span>
           {enabled ? (
             <Badge tone={approved.length ? 'green' : 'amber'}>
-              {approved.length ? `已有 ${approved.length} 张已批准` : '尚无已批准申请单'}
+              {approved.length ? `已批准 ${approved.length} 张` : '尚无已批准申请单'}
             </Badge>
           ) : (
-            <Badge tone="gray">当前未启用闸门</Badge>
+            <Badge tone="gray">未启用</Badge>
           )}
-          <Link href="/app/forms" className="text-xs text-slate-500 hover:text-slate-700">
-            表单中心 →
-          </Link>
+        </div>
+        <div className="flex items-center gap-2">
+          {enabled ? (
+            <button className={btnPrimary} onClick={create} disabled={busy}>
+              {busy ? '创建中…' : '新建申请单'}
+            </button>
+          ) : (
+            <Link href="/app/flows" className={btnGhost}>
+              流程配置
+            </Link>
+          )}
         </div>
       </div>
 
       {enabled && instances.length > 0 ? (
-        <div className="mb-3 space-y-1">
+        <div className="mt-3 space-y-1">
           {instances.slice(0, 6).map((i) => {
             const st = ST[i.status] ?? { text: i.status, tone: 'gray' as const };
             return (
-              <div key={i.id} className="flex items-center gap-2 rounded bg-white px-3 py-1.5 text-xs">
+              <div key={i.id} className="flex items-center gap-2 rounded-md bg-white px-3 py-1.5 text-xs">
                 <span className="font-mono text-slate-500">{i.code}</span>
                 <span className="min-w-0 flex-1 truncate text-slate-700">{i.title}</span>
                 <Badge tone={st.tone}>{st.text}</Badge>
-                <Link href={`/app/forms/${i.id}`} className="text-indigo-600 hover:text-indigo-800">
+                <Link href={`/app/forms/${i.id}`} className="font-medium text-klein-600 hover:text-klein-800">
                   打开
                 </Link>
-                <a href={`/api/forms/${i.id}?format=html`} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-slate-700">
+                <a
+                  href={`/api/forms/${i.id}?format=html`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-slate-500 hover:text-slate-700"
+                >
                   打印
                 </a>
               </div>
@@ -107,26 +123,6 @@ export default function GatePanel({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[11px] leading-5 text-slate-500">
-          {enabled
-            ? approved.length
-              ? '选择已批准单号即可继续。'
-              : pending.length
-                ? `${pending.length} 张待签署。`
-                : '尚无申请单。'
-            : '闸门未启用。'}
-        </div>
-        {enabled ? (
-          <button className={btnPrimary} onClick={create} disabled={busy}>
-            {busy ? '创建中…' : '＋ 新建申请单'}
-          </button>
-        ) : (
-          <Link href="/app/flows" className={btnGhost}>
-            去流程配置
-          </Link>
-        )}
-      </div>
       {err ? <div className="mt-2 text-xs text-rose-600">{err}</div> : null}
     </div>
   );

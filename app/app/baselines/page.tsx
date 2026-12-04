@@ -28,7 +28,7 @@ export default async function BaselinesPage() {
         desc={`机型 ${model}`}
       />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <NewBaselineForm model={model} baselineKinds={rules.baselines} />
       </div>
 

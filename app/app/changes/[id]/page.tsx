@@ -95,7 +95,7 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
     ['变更对象', change.ci_pn ? <span key="ci" className="font-mono text-xs">{change.ci_pn}</span> : '—'],
     ['版本', `${change.from_rev ?? '—'} → ${change.to_rev ?? '（换号）'}`],
     ['新件号', change.new_pn ? <span key="np" className="font-mono text-xs">{change.new_pn}</span> : '—'],
-    ['类别', change.class_result ? slotToLabel(rules, change.class_result) : '—（PR 未定级）'],
+    ['类别', change.class_result ? slotToLabel(rules, change.class_result) : '—（未定级）'],
     ['改级理由', change.class_reason || '—'],
     ['提出人', change.created_by],
     ['提出时间', toCST(change.created_at)],
@@ -138,7 +138,7 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
             <Card padded={false}>
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
                 <div className="text-sm font-semibold text-slate-800">3F 与影响分析</div>
-                <span className="text-[11px] text-slate-400">共 {displayItems.length} 项</span>
+                <span className="text-xs text-slate-400">共 {displayItems.length} 项</span>
               </div>
               <div className="p-5">
                 <div className="mb-4 flex flex-wrap gap-2 text-xs">
@@ -282,18 +282,18 @@ export default async function ChangeDetailPage({ params }: { params: Promise<{ i
                             <div className="font-medium text-slate-800">
                               {a.step_no}. {a.step_name}
                             </div>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-xs text-slate-500">
                               {signed ? (a.decision === 'APPROVE' ? '已同意' : '已驳回') : isPending ? '待签' : '未轮到'}
                             </span>
                           </div>
-                          <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
                             <span>{ROLE_NAMES[a.role_code as RoleCode] ?? a.role_code}</span>
                             <span className="tnum">
                               {signed ? `${a.signer_name ?? ''} · ${toCST(a.signed_at)}` : '—'}
                             </span>
                           </div>
                           {a.comment ? (
-                            <div className="mt-1 text-[11px] text-slate-500">意见：{a.comment}</div>
+                            <div className="mt-1 text-xs text-slate-500">意见：{a.comment}</div>
                           ) : null}
                         </li>
                       );

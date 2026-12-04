@@ -97,7 +97,7 @@ export default function ProblemCenter({ initial }: { initial: ProblemData }) {
           <div className="text-sm font-semibold text-slate-800">问题报告</div>
           <Badge tone="gray">{initial.rows.length} 条</Badge>
         </div>
-        {initial.rows.length === 0 ? <div className="p-5"><Empty>还没有问题报告</Empty></div> : (
+        {initial.rows.length === 0 ? <div className="p-5"><Empty>暂无问题报告</Empty></div> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1040px] text-sm">
               <thead><tr>
@@ -109,10 +109,10 @@ export default function ProblemCenter({ initial }: { initial: ProblemData }) {
                   <tr key={r.id} className="hover:bg-slate-50">
                     <Td className="font-mono text-xs text-indigo-600">{r.code}</Td>
                     <Td className="max-w-[220px]"><div className="truncate text-xs text-slate-800" title={r.title}>{r.title}</div>
-                      {r.reason ? <div className="truncate text-[11px] text-slate-400" title={r.reason}>{r.reason}</div> : null}</Td>
+                      {r.reason ? <div className="truncate text-xs text-slate-400" title={r.reason}>{r.reason}</div> : null}</Td>
                     <Td className="text-xs">{r.source || '—'}</Td>
-                    <Td className="font-mono text-[11px]">{[r.sn, r.batch, r.station].filter(Boolean).join(' / ') || '—'}</Td>
-                    <Td className="text-[11px]">{r.links.length ? r.links.map((l) => l.label).join('、') : '—'}</Td>
+                    <Td className="font-mono text-xs">{[r.sn, r.batch, r.station].filter(Boolean).join(' / ') || '—'}</Td>
+                    <Td className="text-xs">{r.links.length ? r.links.map((l) => l.label).join('、') : '—'}</Td>
                     <Td><Badge tone={r.status === 'CLOSED' ? 'green' : r.status === 'LINKED' ? 'blue' : 'amber'}>
                       {r.status === 'CLOSED' ? '已关闭' : r.status === 'LINKED' ? '已关联' : '待处置'}</Badge></Td>
                     <Td>
@@ -124,7 +124,7 @@ export default function ProblemCenter({ initial }: { initial: ProblemData }) {
                           <button className="text-xs text-slate-400 hover:text-slate-600"
                             onClick={() => { setLinkFor(-r.id); setDisposition(''); }}>直接关闭</button>
                         </div>
-                      ) : <span className="text-[11px] text-slate-400">{r.disposition || '—'}</span>}
+                      ) : <span className="text-xs text-slate-400">{r.disposition || '—'}</span>}
                     </Td>
                   </tr>
                 ))}
@@ -163,7 +163,6 @@ export default function ProblemCenter({ initial }: { initial: ProblemData }) {
       {linkFor !== null && linkFor < 0 ? (
         <Card className="mt-4">
           <div className="mb-3 text-sm font-semibold text-slate-800">直接关闭</div>
-          <p className="mb-3 text-xs text-slate-500">确无需后续变更时，填写处置说明后可直接关闭；系统会留痕。</p>
           <div className="flex flex-wrap gap-2">
             <input className={`${inputCls} !w-auto min-w-[280px] flex-1`} value={disposition}
               onChange={(e) => setDisposition(e.target.value)} placeholder="处置说明（必填）" />

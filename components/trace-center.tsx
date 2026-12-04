@@ -114,7 +114,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
         {tab === 'change' ? (
           <div className="flex gap-2">
             <a href="/api/trace?mode=csv" className={btnGhost}>导出 CSV</a>
-            <a href="/api/trace?mode=html" target="_blank" className={btnGhost}>打印 / 归档</a>
+            <a href="/api/trace?mode=html" target="_blank" className={btnGhost}>打印</a>
           </div>
         ) : null}
         {tab === 'ar' ? <button className={btnPrimary} onClick={() => setShowAr((v) => !v)}>新建验证</button> : null}
@@ -128,7 +128,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
       {/* AR 新建 */}
       {tab === 'ar' && showAr ? (
         <Card className="mb-4">
-          <div className="mb-3 text-sm font-semibold text-slate-800">新建验证单据</div>
+          <div className="mb-3 text-sm font-semibold text-slate-800">新建验证</div>
           <form onSubmit={createAr} className="grid gap-3 md:grid-cols-3">
             <div><label className={labelCls}>关联变更</label>
               <select className={inputCls} value={ar.change_id} onChange={(e) => setAr({ ...ar, change_id: e.target.value })}>
@@ -164,7 +164,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
               </select></div>
             <div><label className={labelCls}>关联单号 ID</label><input className={inputCls} value={mn.target_id} onChange={(e) => setMn({ ...mn, target_id: e.target.value })} placeholder="对象 ID" /></div>
             <div><label className={labelCls}>会议日期</label><input type="date" className={inputCls} value={mn.meeting_date} onChange={(e) => setMn({ ...mn, meeting_date: e.target.value })} /></div>
-            <div><label className={labelCls}>文件编号 / 上传通道</label><input className={inputCls} value={mn.attachment_no} onChange={(e) => setMn({ ...mn, attachment_no: e.target.value })} placeholder="纪要文件编号或链接" /></div>
+            <div><label className={labelCls}>文件编号 / 链接</label><input className={inputCls} value={mn.attachment_no} onChange={(e) => setMn({ ...mn, attachment_no: e.target.value })} placeholder="纪要文件编号或链接" /></div>
             <div><label className={labelCls}>会议结论</label><input className={inputCls} value={mn.conclusion} onChange={(e) => setMn({ ...mn, conclusion: e.target.value })} /></div>
             <div className="md:col-span-3"><button disabled={busy} className={btnPrimary}>{busy ? '保存中…' : '保存'}</button></div>
           </form>
@@ -178,7 +178,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
             <div className="text-sm font-semibold text-slate-800">变更追溯台账</div>
             <Badge tone="gray">只读汇总 · {data.trace.length} 条</Badge>
           </div>
-          {data.trace.length === 0 ? <div className="p-5"><Empty>还没有变更记录</Empty></div> : (
+          {data.trace.length === 0 ? <div className="p-5"><Empty>暂无变更记录</Empty></div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1180px] text-sm">
                 <thead><tr>
@@ -193,7 +193,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
                       <Td className="text-xs text-slate-500">{data.kindNames[r.kind] ?? r.kind}</Td>
                       <Td className="max-w-[220px] truncate text-xs" title={r.reason}>{r.reason || '—'}</Td>
                       <Td className="text-xs">{r.needVerify === 'YES' ? '需要验证' : r.needVerify === 'NO' ? '免验' : '—'}</Td>
-                      <Td className="font-mono text-[11px]">{r.arCode || '—'}</Td>
+                      <Td className="font-mono text-xs">{r.arCode || '—'}</Td>
                       <Td className="max-w-[160px] truncate text-xs" title={r.arConclusion}>{r.arConclusion || '—'}</Td>
                       <Td className="text-xs">{r.docNeeds || '—'}</Td>
                       <Td className="text-xs">{r.docNeeds ? `${r.docDone}/${r.docNeeds}` : '—'}</Td>
@@ -215,7 +215,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
             <div className="text-sm font-semibold text-slate-800">偏离 / 让步台账</div>
             <Badge tone="gray">{data.deviations.length} 条</Badge>
           </div>
-          {data.deviations.length === 0 ? <div className="p-5"><Empty>还没有偏离或让步记录</Empty></div> : (
+          {data.deviations.length === 0 ? <div className="p-5"><Empty>暂无偏离或让步记录</Empty></div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
                 <thead><tr><Th>单号</Th><Th>类型</Th><Th>构型项</Th><Th>整机</Th><Th>原因与处置</Th><Th>数量上限</Th><Th>有效期至</Th><Th>状态</Th></tr></thead>
@@ -246,7 +246,7 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
             <div className="text-sm font-semibold text-slate-800">验证单据</div>
             <Badge tone="gray">{data.ars.length} 张</Badge>
           </div>
-          {data.ars.length === 0 ? <div className="p-5"><Empty>还没有验证单据</Empty></div> : (
+          {data.ars.length === 0 ? <div className="p-5"><Empty>暂无验证单据</Empty></div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-sm">
                 <thead><tr><Th>编号</Th><Th>关联变更</Th><Th>是否需验证</Th><Th>方案</Th><Th>报告</Th><Th>结论</Th><Th>状态</Th><Th>创建人</Th></tr></thead>
@@ -254,10 +254,10 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
                   {data.ars.map((a) => (
                     <tr key={a.id} className="hover:bg-slate-50">
                       <Td className="font-mono text-xs text-indigo-600">{a.code}</Td>
-                      <Td className="font-mono text-[11px]">{data.changes.find((c) => c.id === a.changeId)?.code ?? '—'}</Td>
+                      <Td className="font-mono text-xs">{data.changes.find((c) => c.id === a.changeId)?.code ?? '—'}</Td>
                       <Td className="text-xs">{a.needVerify === 'YES' ? '需要验证' : '免验'}{a.exemptReason ? `（${a.exemptReason}）` : ''}</Td>
-                      <Td className="font-mono text-[11px]">{a.planNo || '—'}</Td>
-                      <Td className="font-mono text-[11px]">{a.reportNo || '—'}</Td>
+                      <Td className="font-mono text-xs">{a.planNo || '—'}</Td>
+                      <Td className="font-mono text-xs">{a.reportNo || '—'}</Td>
                       <Td className="max-w-[180px] truncate text-xs" title={a.conclusion}>{a.conclusion || '—'}</Td>
                       <Td><Badge tone={a.status === 'CLOSED' ? 'green' : 'gray'}>{a.status}</Badge></Td>
                       <Td className="text-xs text-slate-500">{a.createdBy}</Td>
@@ -277,18 +277,18 @@ export default function TraceCenter({ initial }: { initial: TraceData }) {
             <div className="text-sm font-semibold text-slate-800">会议纪要</div>
             <Badge tone="gray">{data.minutes.length} 条</Badge>
           </div>
-          {data.minutes.length === 0 ? <div className="p-5"><Empty>还没有会议纪要</Empty></div> : (
+          {data.minutes.length === 0 ? <div className="p-5"><Empty>暂无会议纪要</Empty></div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-sm">
-                <thead><tr><Th>编号</Th><Th>节点</Th><Th>关联对象</Th><Th>会议日期</Th><Th>文件编号 / 通道</Th><Th>结论</Th><Th>登记人</Th></tr></thead>
+                <thead><tr><Th>编号</Th><Th>节点</Th><Th>关联对象</Th><Th>会议日期</Th><Th>文件编号 / 链接</Th><Th>结论</Th><Th>登记人</Th></tr></thead>
                 <tbody>
                   {data.minutes.map((m) => (
                     <tr key={m.id} className="hover:bg-slate-50">
                       <Td className="font-mono text-xs text-indigo-600">{m.code}</Td>
                       <Td className="text-xs">{m.nodeName}</Td>
-                      <Td className="font-mono text-[11px]">{m.targetType} #{m.targetId || '—'}</Td>
+                      <Td className="font-mono text-xs">{m.targetType} #{m.targetId || '—'}</Td>
                       <Td className="text-xs">{m.meetingDate || '—'}</Td>
-                      <Td className="font-mono text-[11px]">{m.attachmentNo || '—'}</Td>
+                      <Td className="font-mono text-xs">{m.attachmentNo || '—'}</Td>
                       <Td className="max-w-[200px] truncate text-xs" title={m.conclusion}>{m.conclusion || '—'}</Td>
                       <Td className="text-xs text-slate-500">{m.createdBy}</Td>
                     </tr>

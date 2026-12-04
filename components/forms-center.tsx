@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Badge, Card, Empty, Th, Td, btnGhost, btnPrimary, inputCls, labelCls } from './ui';
+import { Badge, Card, CardHead, Empty, Th, Td, btnGhost, btnPrimary, inputCls, labelCls, panelCls } from './ui';
 import { toCST } from '@/lib/format';
 
 interface Tpl {
@@ -88,33 +88,30 @@ export default function FormsCenter({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <Card>
-        <div className="mb-3 text-sm font-semibold text-slate-800">可用的单据模板</div>
+        <div className="mb-3 text-sm font-semibold text-slate-800">单据模板</div>
         {templates.length === 0 ? (
-          <Empty>还没有启用任何表单模板，可到「流程配置」添加</Empty>
+          <Empty>暂无可用模板</Empty>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {templates.map((t) => (
-              <div key={t.code} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+              <div key={t.code} className="rounded-md border border-slate-200 bg-slate-50/60 p-3.5" title={t.note || undefined}>
                 <div className="mb-1 flex items-start justify-between gap-2">
                   <div className="text-sm font-semibold text-slate-800">{t.name}</div>
                   <Badge tone="indigo">{t.code}</Badge>
                 </div>
-                <div className="mb-2.5 min-h-[36px] text-[11px] leading-5 text-slate-500">{t.note || '—'}</div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400">
-                    {t.requires_items ? '含清单自动带出' : '通用表单'}
-                  </span>
+                <div className="flex items-center justify-between pt-1.5">
+                  <span className="text-xs text-slate-500">{t.requires_items ? '带清单' : '通用'}</span>
                   <button
-                    className={btnGhost + ' !px-2.5 !py-1 !text-xs'}
+                    className={btnGhost + ' !h-7 !px-2.5 !text-xs'}
                     onClick={() => {
                       setPicking(t);
                       setTitle('');
                       setErr(null);
                     }}
                   >
-                    + 新建一张
+                    新建
                   </button>
                 </div>
               </div>
@@ -123,17 +120,17 @@ export default function FormsCenter({
         )}
 
         {picking ? (
-          <div className="mt-4 rounded-lg border border-indigo-200 bg-white p-4">
+          <div className={`mt-4 ${panelCls}`}>
             <div className="mb-3 flex items-center justify-between">
               <div className="text-sm font-semibold text-slate-800">新建「{picking.name}」</div>
-              <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setPicking(null)}>
+              <button className="text-xs text-slate-500 hover:text-slate-700" onClick={() => setPicking(null)}>
                 收起
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {picking.requires_items ? (
                 <div>
-                  <label className={labelCls}>要冻结的基线 *（自动带出全部文件及版本）</label>
+                  <label className={labelCls}>基线 *</label>
                   <select
                     className={inputCls}
                     value={baselineId}
@@ -142,14 +139,14 @@ export default function FormsCenter({
                     <option value={0}>请选择</option>
                     {baselines.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.code} · {b.name}{b.status === 'FROZEN' ? '（已冻结）' : ''}
+                        {b.code} · {b.name}{b.status === 'FROZEN' ? '（已冻结）' : '（草稿）'}
                       </option>
                     ))}
                   </select>
                 </div>
               ) : null}
               <div>
-                <label className={labelCls}>单据标题（留空用模板名）</label>
+                <label className={labelCls}>单据标题</label>
                 <input
                   className={inputCls}
                   value={title}
@@ -161,7 +158,7 @@ export default function FormsCenter({
             <div className="mt-3 flex items-center justify-between">
               <div className="text-xs text-rose-600">{err}</div>
               <button className={btnPrimary} onClick={create} disabled={busy}>
-                {busy ? '创建中…' : '创建草稿并去填写'}
+                {busy ? '创建中…' : '创建'}
               </button>
             </div>
           </div>
@@ -169,13 +166,9 @@ export default function FormsCenter({
       </Card>
 
       <Card padded={false}>
-        <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">
-          全部单据（{instances.length} 张）
-        </div>
+        <CardHead title={`单据（${instances.length}）`} />
         {instances.length === 0 ? (
-          <div className="p-5">
-            <Empty>还没有单据。先在上面选一张模板新建。</Empty>
-          </div>
+          <Empty>暂无单据</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px]">
@@ -197,7 +190,7 @@ export default function FormsCenter({
                     <tr key={i.id} className="hover:bg-slate-50">
                       <Td className="font-mono text-xs">{i.code}</Td>
                       <Td className="text-xs">{i.title || i.template_name}</Td>
-                      <Td className="text-xs text-slate-500">{i.scene}</Td>
+                      <Td className="font-mono text-xs text-slate-500">{i.scene}</Td>
                       <Td className="text-xs">
                         <Badge tone={st.tone}>{st.text}</Badge>
                       </Td>

@@ -336,7 +336,7 @@ export async function getEffectiveRules(tenantId: number): Promise<EffectiveRule
   return {
     enabled: true,
     profileId: p.id,
-    name: String(p.name ?? '我的规矩'),
+    name: String(p.name ?? '未命名配置'),
     classes,
     chains,
     chainRoleLabels,

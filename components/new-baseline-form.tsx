@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { inputCls, labelCls, btnPrimary } from './ui';
+import { inputCls, labelCls, btnPrimary, panelCls } from './ui';
 
 export default function NewBaselineForm({
   model,
@@ -45,7 +45,7 @@ export default function NewBaselineForm({
         setMsg({ type: 'err', text: `${res.status} · ${data.error}` });
         return;
       }
-      setMsg({ type: 'ok', text: `已创建基线，快照 ${data.itemCount} 项` });
+      setMsg({ type: 'ok', text: `已创建基线，共 ${data.itemCount} 项` });
       (e.target as HTMLFormElement).reset();
       router.refresh();
     } catch {
@@ -58,16 +58,16 @@ export default function NewBaselineForm({
   if (!open) {
     return (
       <button className={btnPrimary} onClick={() => setOpen(true)}>
-        + 新建基线（快照）
+        新建基线
       </button>
     );
   }
 
   return (
-    <div className="w-full rounded-xl border border-indigo-100 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
+    <div className={panelCls}>
+      <div className="mb-3 flex items-center justify-between">
         <div className="text-sm font-semibold text-slate-800">新建基线 · 机型 {model}</div>
-        <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setOpen(false)}>
+        <button className="text-xs text-slate-500 hover:text-slate-700" onClick={() => setOpen(false)}>
           收起
         </button>
       </div>
@@ -90,16 +90,14 @@ export default function NewBaselineForm({
             ))}
           </select>
         </div>
-        <div className="sm:col-span-3 flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3 sm:col-span-3">
           <div className="text-xs">
             {msg ? (
               <span className={msg.type === 'ok' ? 'text-emerald-600' : 'text-rose-600'}>{msg.text}</span>
-            ) : (
-              <span className="text-slate-400">创建即快照当前全部受控构型项的版本与文件版，之后可冻结</span>
-            )}
+            ) : null}
           </div>
           <button type="submit" className={btnPrimary} disabled={busy}>
-            {busy ? '快照中…' : '创建并快照'}
+            {busy ? '创建中…' : '创建'}
           </button>
         </div>
       </form>

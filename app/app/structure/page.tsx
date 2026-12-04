@@ -63,7 +63,7 @@ export default async function StructurePage() {
         desc={`机型 ${model} · 共 ${cis.length} 项`}
       />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <NewCiForm
           model={model}
           parents={cis.map((c) => ({ pn: c.pn, name: c.name }))}
@@ -75,7 +75,7 @@ export default async function StructurePage() {
       <Card padded={false}>
         {rows.length === 0 ? (
           <div className="p-5">
-            <Empty>还没有构型项，先跑一次 npm run db:init</Empty>
+            <Empty>暂无构型项</Empty>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -135,10 +135,6 @@ export default async function StructurePage() {
           </div>
         )}
       </Card>
-
-      <p className="mt-3 text-xs text-slate-400">
-        版本与状态为只读项：只能由变更流程落库写入，直接改会被 409 拦下。
-      </p>
     </div>
   );
 }

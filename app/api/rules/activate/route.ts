@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     if (!result.ok) {
       throw new ApiError(
         400,
-        `这套规矩还跑不起来，差 ${result.missing.length} 项：${result.missing.join('、')}。补齐后再启用。`,
+        `配置未通过校验，缺 ${result.missing.length} 项：${result.missing.join('、')}`,
       );
     }
 
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     await logEvent(
       user.tenantId, user.name, 'RULE_CONFIG_ACTIVATE', 'rule_profile', String(p.id),
-      `启用配置「${String(p.name ?? '我的规矩')}」：${result.summary}`,
+      `启用配置「${String(p.name ?? '未命名配置')}」：${result.summary}`,
     );
 
     const rules = await getEffectiveRules(user.tenantId);

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { inputCls, labelCls, btnPrimary } from './ui';
+import { inputCls, labelCls, btnPrimary, panelCls } from './ui';
 
 const TYPES = [
   ['SYSTEM', '整机'],
@@ -82,41 +82,38 @@ export default function NewCiForm({
   if (!open) {
     return (
       <button className={btnPrimary} onClick={() => setOpen(true)}>
-        + 新建构型项
+        新建构型项
       </button>
     );
   }
 
   return (
-    <div className="w-full rounded-xl border border-indigo-100 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="text-sm font-semibold text-slate-800">新建构型项（{model}）</div>
-        <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setOpen(false)}>
+    <div className={panelCls}>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="text-sm font-semibold text-slate-800">新建构型项 · {model}</div>
+        <button className="text-xs text-slate-500 hover:text-slate-700" onClick={() => setOpen(false)}>
           收起
         </button>
       </div>
 
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>件号（留空自动生成）</label>
+          <label className={labelCls}>件号</label>
           <div className="flex gap-2">
             <input
               name="pn"
               className={inputCls}
               value={pn}
               onChange={(e) => setPn(e.target.value)}
-              placeholder="留空即按生效规则生成"
+              placeholder="留空自动生成"
             />
             <button
               type="button"
-              className="shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-600 hover:bg-slate-50"
+              className="h-8 shrink-0 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               onClick={() => autoPn(type)}
             >
               生成
             </button>
-          </div>
-          <div className="mt-1 text-[11px] text-slate-400">
-            {ruleName ? `当前按「${ruleName}」的规则编号` : '当前按内置规则编号'}
           </div>
         </div>
         <div>
@@ -150,8 +147,8 @@ export default function NewCiForm({
           </select>
         </div>
         <div>
-          <label className={labelCls}>初始版本（留空用规则默认值）</label>
-          <input name="rev" className={inputCls} defaultValue={revDefault ?? ''} placeholder="留空自动" />
+          <label className={labelCls}>初始版本</label>
+          <input name="rev" className={inputCls} defaultValue={revDefault ?? ''} placeholder="留空用默认值" />
         </div>
         <div>
           <label className={labelCls}>数量</label>
@@ -160,8 +157,8 @@ export default function NewCiForm({
         <div>
           <label className={labelCls}>初始状态</label>
           <select name="status" className={inputCls} defaultValue="CONTROLLED">
-            <option value="DRAFT">草稿（不参与基线快照）</option>
-            <option value="CONTROLLED">受控（参与基线快照）</option>
+            <option value="DRAFT">草稿</option>
+            <option value="CONTROLLED">受控</option>
           </select>
         </div>
         <div>
@@ -178,16 +175,14 @@ export default function NewCiForm({
         </div>
         <div>
           <label className={labelCls}>设计依据</label>
-          <input name="basis" className={inputCls} placeholder="图纸号/技术条件" />
+          <input name="basis" className={inputCls} placeholder="图纸号 / 技术条件" />
         </div>
 
-        <div className="sm:col-span-2 flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 sm:col-span-2">
           <div className="text-xs">
             {msg ? (
               <span className={msg.type === 'ok' ? 'text-emerald-600' : 'text-rose-600'}>{msg.text}</span>
-            ) : (
-              <span className="text-slate-400">件号留空按规则生成；手填重复会被拦下并指出冲突项</span>
-            )}
+            ) : null}
           </div>
           <button type="submit" className={btnPrimary} disabled={busy}>
             {busy ? '提交中…' : '创建'}

@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       ? p.id
       : await insert(
           'INSERT INTO rule_profiles (tenant_id, name, status) VALUES (?, ?, ?)',
-          [user.tenantId, '我的规矩', 'DRAFT'],
+          [user.tenantId, '未命名配置', 'DRAFT'],
         );
     if (p) {
       await exec(

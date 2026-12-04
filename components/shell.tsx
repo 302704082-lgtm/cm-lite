@@ -47,6 +47,10 @@ const LOCK = (
   </svg>
 );
 
+function isActive(href: string, pathname: string) {
+  return href === '/app' ? pathname === '/app' : pathname.startsWith(href);
+}
+
 export default function Shell({
   children,
   user,
@@ -63,10 +67,10 @@ export default function Shell({
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // 路由一变就收起抽屉，避免用户点完菜单还挡着内容
+  // 路由变化时收起抽屉
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
-  // 抽屉打开时锁住背景滚动
+  // 抽屉打开时锁定背景滚动
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -79,33 +83,44 @@ export default function Shell({
     router.refresh();
   }
 
+  const nav = groups(showConfig, tier);
+  const current = nav
+    .flatMap((group) => group.items.map((item) => ({ group: group.title, item })))
+    .find(({ item }) => isActive(item.href, pathname));
+
+  const brand = (
+    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white text-xs font-bold tracking-tight text-klein-700">
+      CM
+    </div>
+  );
+
   function renderNav(onNavigate?: () => void) {
     return (
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2 pb-4">
-        {groups(showConfig, tier).map((group) => (
-          <div key={group.title}>
-            <div className="px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
-              {group.title}
-            </div>
+      <nav className="flex-1 overflow-y-auto px-2 pb-4" aria-label="主导航">
+        {nav.map((group) => (
+          <div key={group.title} className="mt-4 first:mt-3">
+            <div className="px-3 pb-1 text-xs font-medium text-white/50">{group.title}</div>
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const active =
-                  item.href === '/app' ? pathname === '/app' : pathname.startsWith(item.href);
+                const active = isActive(item.href, pathname);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
+                    className={`relative flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition ${
                       active
-                        ? 'bg-indigo-50 font-medium text-indigo-700'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ? 'bg-white/15 font-medium text-white'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white'
                     }`}
                   >
+                    {active ? (
+                      <span aria-hidden="true" className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-white" />
+                    ) : null}
                     <span>{item.label}</span>
                     {item.lock ? (
-                      <span className={active ? 'text-indigo-400' : 'text-slate-300'}>{LOCK}</span>
+                      <span className={active ? 'text-white/70' : 'text-white/40'}>{LOCK}</span>
                     ) : null}
                   </Link>
                 );
@@ -117,41 +132,24 @@ export default function Shell({
     );
   }
 
-  const brand = (
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-      CM
-    </div>
+  const env = (
+    <div className="border-t border-white/10 px-4 py-3 text-xs text-white/50">演示环境 · 虚构数据</div>
   );
 
   return (
     <div className="flex min-h-screen">
-      {/* 侧栏：吸顶 + 自身可滚，页面再长菜单也不跑 */}
-      <aside className="no-print sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="flex items-center gap-2 px-4 py-4">
+      {/* 侧栏 */}
+      <aside className="no-print sticky top-0 hidden h-screen w-56 shrink-0 flex-col bg-klein-600 md:flex">
+        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-4">
           {brand}
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold text-slate-800">构型管理平台</div>
-            <div className="truncate text-[11px] text-slate-400">{user.tenantName}</div>
+            <div className="truncate text-sm font-semibold text-white">构型管理平台</div>
+            <div className="truncate text-xs text-white/60">{user.tenantName}</div>
           </div>
-          <Link
-            href="/app/help"
-            title="帮助与说明"
-            aria-label="帮助与说明"
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition ${
-              pathname.startsWith('/app/help')
-                ? 'border-indigo-300 bg-indigo-50 text-indigo-600'
-                : 'border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600'
-            }`}
-          >
-            ?
-          </Link>
         </div>
 
         {renderNav()}
-
-        <div className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400">
-          全部数据为虚构演示值
-        </div>
+        {env}
       </aside>
 
       {/* 手机端抽屉菜单 */}
@@ -159,20 +157,20 @@ export default function Shell({
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="导航菜单">
           <button
             aria-label="关闭菜单"
-            className="absolute inset-0 bg-slate-900/40"
+            className="absolute inset-0 bg-slate-900/50"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center gap-2 px-4 py-4">
+          <div className="absolute inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col bg-klein-600 text-white shadow-xl">
+            <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-4">
               {brand}
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-slate-800">构型管理平台</div>
-                <div className="truncate text-[11px] text-slate-400">{user.tenantName}</div>
+                <div className="truncate text-sm font-semibold">构型管理平台</div>
+                <div className="truncate text-xs text-white/60">{user.tenantName}</div>
               </div>
               <button
                 aria-label="关闭菜单"
                 onClick={() => setMenuOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -180,44 +178,47 @@ export default function Shell({
               </button>
             </div>
             {renderNav(() => setMenuOpen(false))}
-            <div className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400">
-              全部数据为虚构演示值
-            </div>
+            {env}
           </div>
         </div>
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
+        <header className="no-print sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               aria-label="打开菜单"
               onClick={() => setMenuOpen(true)}
-              className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+              className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 md:hidden"
             >
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </button>
-            <span className="hidden md:inline">{user.tenantName}</span>
+            {current ? (
+              <nav aria-label="面包屑" className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                <span className="hidden sm:inline">{current.group}</span>
+                <span className="hidden text-slate-300 sm:inline" aria-hidden="true">/</span>
+                <span className="truncate font-medium text-slate-800">{current.item.label}</span>
+              </nav>
+            ) : null}
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/app/help" className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-sm text-slate-500 transition hover:border-slate-300 hover:text-slate-700 md:hidden" aria-label="帮助">?</Link>
-            <div className="text-right">
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="text-right leading-tight">
               <div className="text-sm font-medium text-slate-800">{user.name}</div>
-              <div className="text-[11px] text-slate-400">{user.roleLabel}</div>
+              <div className="text-xs text-slate-500">{user.roleLabel}</div>
             </div>
             <button
               onClick={logout}
               disabled={busy}
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              className="h-7 rounded-md border border-slate-300 px-2.5 text-xs text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
               退出
             </button>
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-5 py-6">
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

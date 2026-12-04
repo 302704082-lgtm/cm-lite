@@ -13,13 +13,13 @@ function Figure({ fig }: { fig: string }) {
   ];
   return (
     <div className="my-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-      <div className="mb-3 text-[11px] font-medium text-slate-500">示意图 · 一条变更的主线</div>
+      <div className="mb-3 text-xs font-medium text-slate-500">示意图 · 一条变更的主线</div>
       <div className="flex flex-wrap items-center gap-1.5">
         {steps.map((s, i) => (
           <div key={s.code} className="flex items-center gap-1.5">
             <div className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-center shadow-sm">
-              <div className="font-mono text-[11px] font-semibold text-indigo-600">{s.code}</div>
-              <div className="mt-0.5 whitespace-nowrap text-[11px] text-slate-700">{s.name}</div>
+              <div className="font-mono text-xs font-semibold text-indigo-600">{s.code}</div>
+              <div className="mt-0.5 whitespace-nowrap text-xs text-slate-700">{s.name}</div>
             </div>
             {i < steps.length - 1 ? (
               <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" className="text-slate-400">
@@ -29,7 +29,7 @@ function Figure({ fig }: { fig: string }) {
           </div>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-amber-400" />会议纪要可挂在评审 / 发布节点</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />每一步自动进追溯台账与证据包</span>
       </div>
@@ -51,7 +51,7 @@ export default function HelpViewer({ body }: { body: Block[] }) {
               <ol className="space-y-2">
                 {(b.items ?? []).map((item, n) => (
                   <li key={n} className="flex gap-3 text-sm text-slate-600">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-medium text-indigo-700">{n + 1}</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-medium text-indigo-700">{n + 1}</span>
                     <span className="leading-6">{item}</span>
                   </li>
                 ))}

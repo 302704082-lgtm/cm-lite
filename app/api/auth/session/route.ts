@@ -42,7 +42,7 @@ export async function POST(req: Request): Promise<Response> {
     await setSessionCookie(token);
     await clearPendingCookie();
 
-    await logEvent(pending.tenantId, user.name, 'LOGIN', 'user', user.id, `${user.name} 登录演示空间`);
+    await logEvent(pending.tenantId, user.name, 'LOGIN', 'user', user.id, `${user.name} 登录系统`);
 
     return ok({ user: { id: user.id, name: user.name, role: user.role_code } });
   });

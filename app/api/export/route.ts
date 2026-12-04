@@ -192,7 +192,7 @@ export async function GET(req: Request): Promise<Response> {
 <style>
   body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#1e293b;margin:28px;font-size:12px;line-height:1.6}
   h1{font-size:21px;margin:0 0 4px}.sub{color:#64748b;font-size:11px;margin-bottom:18px}
-  h2{font-size:14px;margin:22px 0 8px;padding-left:8px;border-left:3px solid #4f46e5}
+  h2{font-size:14px;margin:22px 0 8px;padding-left:8px;border-left:3px solid #002fa7}
   h3{font-size:12px;margin:16px 0 6px;color:#334155}h3 span{font-weight:400;color:#94a3b8;margin-left:8px}
   table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:11px}
   th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}
@@ -202,10 +202,10 @@ export async function GET(req: Request): Promise<Response> {
   @media print{body{margin:12mm}@page{size:A4 landscape;margin:12mm}}
 </style></head><body>
 <h1>构型状态一览表（含版本履历链）</h1>
-<div class="sub">机型 ${esc(bl.model)} · 基线 ${esc(bl.code)} ${esc(bl.name)} · ${rows.length} 项 · 生成 ${esc(now)} UTC · 生效规矩 ${esc(rules.name)}</div>
+<div class="sub">机型 ${esc(bl.model)} · 基线 ${esc(bl.code)} ${esc(bl.name)} · ${rows.length} 项 · 生成 ${esc(now)} UTC · 生效规则 ${esc(rules.name)}</div>
 <h2>一、构型状态总表（${head.length} 列）</h2>${mainTable}
-<h2>二、逐项版本履历链（从首版到当前，每一版对应哪张变更单）</h2>${histories}
-<div class="foot">版本履历由变更执行时自动写入，只追加不可修改；可用浏览器或 WPS 打开后打印成 PDF 归档。全部内容为脱敏演示值。</div>
+<h2>二、逐项版本履历链</h2>${histories}
+<div class="foot">版本履历由变更执行时自动写入，只追加、不可修改。</div>
 </body></html>`;
 
     return new Response(`\uFEFF${html}`, {

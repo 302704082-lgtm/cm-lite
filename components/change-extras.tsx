@@ -11,6 +11,8 @@ export type ArInit = { id: number; code: string; conclusion: string; status: str
 export type MinuteInit = { id: number; code: string; nodeName: string; attachmentNo: string; conclusion: string };
 export type NodeInit = { nodeKey: string; nodeName: string; required: number };
 
+const AR_STATUS: Record<string, string> = { OPEN: '进行中', CLOSED: '已关闭' };
+
 export default function ChangeExtras({
   changeId, impacts, closures, ars, minutes, nodes,
 }: {
@@ -109,12 +111,11 @@ export default function ChangeExtras({
         <div className="flex flex-wrap gap-1.5">
           {tabs.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs transition ${
-                tab === t.key ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50'
+              className={`rounded-md px-2.5 py-1.5 text-xs transition ${
+                tab === t.key ? 'bg-klein-600 text-white' : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50'
               }`}>{t.label} <span className="opacity-70">{t.n}</span></button>
           ))}
         </div>
-        <Badge tone="gray">扩展记录</Badge>
       </div>
 
       {msg ? <div className={`mx-5 mt-3 rounded-lg px-3 py-2 text-xs ${msg.tone === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{msg.text}</div> : null}
@@ -125,17 +126,17 @@ export default function ChangeExtras({
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full min-w-[720px] text-xs">
               <thead className="bg-slate-50"><tr>
-                <th className="px-2 py-2 text-left font-medium text-slate-500">影响项</th>
+                <th className="whitespace-nowrap px-2 py-2 text-left font-medium text-slate-500">影响项</th>
                 <th className="px-2 py-2 text-left font-medium text-slate-500">是否需改</th>
                 <th className="px-2 py-2 text-left font-medium text-slate-500">归口部门</th>
                 <th className="px-2 py-2 text-left font-medium text-slate-500">责任人</th>
-                <th className="px-2 py-2 text-left font-medium text-slate-500">改完了吗</th>
+                <th className="px-2 py-2 text-left font-medium text-slate-500">完成状态</th>
                 <th className="px-2 py-2 text-left font-medium text-slate-500">关联文件号</th>
               </tr></thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={r.impactKey} className="border-t border-slate-100">
-                    <td className="px-2 py-1.5 text-slate-700">{r.impactLabel}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-slate-700">{r.impactLabel}</td>
                     <td className="px-2 py-1.5"><select className={`${inputCls} !py-1 !text-xs`} value={r.needChange} onChange={(e) => patch(i, { needChange: e.target.value })}>
                       <option value="TBD">待定</option><option value="YES">需要修改</option><option value="NO">不需修改</option>
                     </select></td>
@@ -151,8 +152,7 @@ export default function ChangeExtras({
             </table>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <button disabled={busy} onClick={() => void saveClosures()} className={btnPrimary}>保存闭环状态</button>
-            <span className="text-[11px] text-slate-400">已自动汇总进追溯台账与证据包</span>
+            <button disabled={busy} onClick={() => void saveClosures()} className={btnPrimary}>保存</button>
           </div>
         </div>
       ) : null}
@@ -166,7 +166,7 @@ export default function ChangeExtras({
                 <div key={a.id} className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-1.5 text-xs">
                   <span className="font-mono text-indigo-600">{a.code}</span>
                   <span className="min-w-0 flex-1 truncate text-slate-600">{a.conclusion || '—'}</span>
-                  <Badge tone={a.status === 'CLOSED' ? 'green' : 'gray'}>{a.status}</Badge>
+                  <Badge tone={a.status === 'CLOSED' ? 'green' : 'gray'}>{AR_STATUS[a.status] ?? a.status}</Badge>
                 </div>
               ))}
             </div>
@@ -179,7 +179,7 @@ export default function ChangeExtras({
             <div><label className={labelCls}>方案编号</label><input className={inputCls} value={ar.plan_no} onChange={(e) => setAr({ ...ar, plan_no: e.target.value })} /></div>
             <div><label className={labelCls}>报告编号</label><input className={inputCls} value={ar.report_no} onChange={(e) => setAr({ ...ar, report_no: e.target.value })} /></div>
             <div className="sm:col-span-2"><label className={labelCls}>验证结论</label><input className={inputCls} value={ar.conclusion} onChange={(e) => setAr({ ...ar, conclusion: e.target.value })} /></div>
-            <div className="sm:col-span-2"><button disabled={busy} className={btnPrimary}>新建验证单据</button></div>
+            <div className="sm:col-span-2"><button disabled={busy} className={btnPrimary}>新建验证</button></div>
           </form>
         </div>
       ) : null}
@@ -205,7 +205,7 @@ export default function ChangeExtras({
                 {nodes.map((n) => <option key={n.nodeKey} value={n.nodeKey}>{n.nodeName}</option>)}
               </select></div>
             <div><label className={labelCls}>会议日期</label><input type="date" className={inputCls} value={mn.meeting_date} onChange={(e) => setMn({ ...mn, meeting_date: e.target.value })} /></div>
-            <div><label className={labelCls}>文件编号 / 上传通道</label><input className={inputCls} value={mn.attachment_no} onChange={(e) => setMn({ ...mn, attachment_no: e.target.value })} placeholder="纪要文件编号或链接" /></div>
+            <div><label className={labelCls}>文件编号 / 链接</label><input className={inputCls} value={mn.attachment_no} onChange={(e) => setMn({ ...mn, attachment_no: e.target.value })} placeholder="纪要文件编号或链接" /></div>
             <div><label className={labelCls}>会议结论</label><input className={inputCls} value={mn.conclusion} onChange={(e) => setMn({ ...mn, conclusion: e.target.value })} /></div>
             <div className="sm:col-span-2"><button disabled={busy} className={btnPrimary}>登记纪要</button></div>
           </form>

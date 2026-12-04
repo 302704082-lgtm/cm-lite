@@ -453,7 +453,7 @@ export async function GET(req: Request): Promise<Response> {
          color: #1e293b; margin: 0; padding: 32px; background: #fff; font-size: 13px; }
   h1 { font-size: 24px; margin: 0 0 6px; }
   .sub { color: #64748b; font-size: 12px; line-height: 1.9; }
-  .cover { border: 2px solid #4f46e5; border-radius: 10px; padding: 24px 28px; margin-bottom: 28px;
+  .cover { border: 2px solid #002fa7; border-radius: 10px; padding: 24px 28px; margin-bottom: 28px;
            page-break-after: always; }
   .meta { margin-top: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 24px; }
   .meta div { border-bottom: 1px solid #e2e8f0; padding: 5px 0; font-size: 12px; }
@@ -462,11 +462,11 @@ export async function GET(req: Request): Promise<Response> {
   .toc h3 { margin: 0 0 8px; font-size: 14px; }
   .toc ol { margin: 0; padding-left: 20px; columns: 2; }
   .toc li { padding: 3px 0; }
-  .toc li span { display: inline-block; width: 22px; color: #818cf8; font-weight: 600; }
+  .toc li span { display: inline-block; width: 22px; color: #7380d3; font-weight: 600; }
   section.mat { margin: 0 0 30px; page-break-inside: avoid; }
   section.mat h2 { font-size: 17px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin: 0 0 6px; }
   section.mat h4 { font-size: 13px; margin: 14px 0 6px; color: #475569; }
-  .no { display: inline-block; background: #4f46e5; color: #fff; border-radius: 6px;
+  .no { display: inline-block; background: #002fa7; color: #fff; border-radius: 6px;
         width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 12px; margin-right: 10px; }
   .desc { color: #64748b; font-size: 11px; margin: 0 0 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -477,7 +477,7 @@ export async function GET(req: Request): Promise<Response> {
   .formcard { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; page-break-inside: avoid; }
   .formcard .fh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 12px; }
   .formcard .fh span { color: #64748b; font-size: 11px; }
-  .formcard .fh a { margin-left: auto; color: #4f46e5; font-size: 11px; }
+  .formcard .fh a { margin-left: auto; color: #002fa7; font-size: 11px; }
   .formcard .fb { color: #64748b; font-size: 11px; margin-top: 5px; }
   .formcard ul.fl { margin: 6px 0 0; padding-left: 18px; font-size: 11px; color: #475569; }
   .formcard ul.fl li { padding: 1px 0; }
@@ -487,7 +487,7 @@ export async function GET(req: Request): Promise<Response> {
 </style></head><body>
 <div class="cover">
   <h1>${esc(rules.evidenceTitle)}</h1>
-  <div class="sub">本材料由系统按当前生效的规矩自动汇编，数据全部来自业务库，可直接打印或另存为 PDF 提交审查方。</div>
+  <div class="sub">本材料由系统按当前生效规则自动汇编，数据来自业务库。</div>
   <div class="meta">
     <div><b>机型</b>${esc(model)}</div>
     <div><b>生效规矩</b>${esc(rules.name)}${rules.enabled ? '（已启用）' : '（内置默认）'}</div>
@@ -500,10 +500,9 @@ export async function GET(req: Request): Promise<Response> {
 </div>
 ${sections.join('\n')}
 <footer>
-  说明：① 目录顺序、类别口径、基线口径均来自「规则配置」第一层，换一套规矩无需改代码。<br>
-  ② 事件台账由数据库触发器保证只追加；审批记录与表单签署一经落库不可修改。<br>
-  ③ 「受控表单与签署记录」一章列出按制度出的每张申请单，点链接可单独打印归档；体系文件、构型审核、构型文件等材料按客户层级自动收录。<br>
-  ④ 本文件为系统自动生成的证据汇编，正式提交前请按本单位制度履行签署盖章手续。
+  说明：① 事件台账、审批记录与签署记录只追加，不可修改。<br>
+  ② 「受控表单与签署记录」一章所列申请单可单独打开并打印归档。<br>
+  ③ 本文件为系统自动生成的证据汇编，正式提交前请按本单位制度履行签署盖章手续。
 </footer>
 </body></html>`;
 

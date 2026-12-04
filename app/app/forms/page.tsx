@@ -19,7 +19,7 @@ export default async function FormsPage() {
 
   return (
     <div>
-      <PageHeader title="受控表单中心" />
+      <PageHeader title="受控表单" />
       <FormsCenter
         templates={templates.map((t) => ({
           code: t.code,

@@ -1,24 +1,138 @@
 @import "tailwindcss";
 
+/* ───────────────────────── 设计变量 ─────────────────────────
+   主色：克莱因蓝 International Klein Blue #002FA7（klein-600）
+   · 克莱因蓝明度低、饱和度 100%：白字压在上面对比度 10.7:1（AAA），黑字 1.96:1 不合格，
+     所以主色上只用白字；大面积背景交给白色与浅冷灰，主色只占「侧栏 + 主按钮 + 链接 + 选中态」。
+   · 语义色（红 / 绿 / 黄 / 天蓝）一律压低饱和，只用于状态标识，不参与装饰。
+   · 旧代码里的 indigo-* 在这里统一映射到克莱因蓝色阶，无需逐处改类名。
+   ─────────────────────────────────────────────────────────── */
 @theme {
-  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* 克莱因蓝色阶：600 为标准色，两侧向白 / 向黑推 */
+  --color-klein-50: #f3f5fd;
+  --color-klein-100: #e6e9f8;
+  --color-klein-200: #c7cff0;
+  --color-klein-300: #a3ade2;
+  --color-klein-400: #7380d3;
+  --color-klein-500: #404abc;
+  --color-klein-600: #002fa7;
+  --color-klein-700: #002686;
+  --color-klein-800: #001c64;
+  --color-klein-900: #00154b;
+  --color-klein-950: #000e32;
+
+  /* 兼容映射：历史代码中的 indigo-* 即克莱因蓝 */
+  --color-indigo-50: #f3f5fd;
+  --color-indigo-100: #e6e9f8;
+  --color-indigo-200: #c7cff0;
+  --color-indigo-300: #a3ade2;
+  --color-indigo-400: #7380d3;
+  --color-indigo-500: #404abc;
+  --color-indigo-600: #002fa7;
+  --color-indigo-700: #002686;
+  --color-indigo-800: #001c64;
+  --color-indigo-900: #00154b;
+  --color-indigo-950: #000e32;
+
+  /* 语义色：低饱和软色阶 */
+  --color-rose-50: #fef3f2;
+  --color-rose-100: #fde8e7;
+  --color-rose-200: #fecdca;
+  --color-rose-300: #fda29b;
+  --color-rose-400: #f97066;
+  --color-rose-500: #f04438;
+  --color-rose-600: #d92d20;
+  --color-rose-700: #b42318;
+  --color-rose-800: #912018;
+  --color-rose-900: #7a271a;
+
+  --color-emerald-50: #ecfdf3;
+  --color-emerald-100: #d1fadf;
+  --color-emerald-200: #abefc6;
+  --color-emerald-300: #75e0a7;
+  --color-emerald-400: #47cd89;
+  --color-emerald-500: #17b36a;
+  --color-emerald-600: #079455;
+  --color-emerald-700: #067647;
+  --color-emerald-800: #05603a;
+  --color-emerald-900: #054f31;
+
+  --color-amber-50: #fffaeb;
+  --color-amber-100: #fef0c7;
+  --color-amber-200: #fedf89;
+  --color-amber-300: #fec84b;
+  --color-amber-400: #fdb022;
+  --color-amber-500: #f79009;
+  --color-amber-600: #dc6803;
+  --color-amber-700: #b54708;
+  --color-amber-800: #93370d;
+  --color-amber-900: #7a2e0e;
+
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #b9e6fe;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ba5ec;
+  --color-sky-600: #00a6f4;
+  --color-sky-700: #026aa2;
+  --color-sky-800: #075985;
+  --color-sky-900: #0c4a6e;
+
+  /* 圆角收紧：控件 6px，卡片 8px，小标签 4px */
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
 }
 
-html,
-body {
-  height: 100%;
-}
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
 
-body {
-  background-color: #f6f7f9;
-  color: #0f172a;
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    background-color: #f4f5f7;
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* 表格数字对齐 */
-.tnum {
-  font-variant-numeric: tabular-nums;
+  /* 表格数字等宽对齐 */
+  td,
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: #002fa7;
+    color: #fff;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* 键盘焦点：统一克莱因蓝外框 */
+  :focus-visible {
+    outline: 2px solid #002fa7;
+    outline-offset: 1px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
 }
 
 /* 打印《构型状态一览表》时去掉导航与按钮 */

@@ -45,7 +45,7 @@ export default function FreezeButton({
 
   if (!confirming) {
     return (
-      <button className="text-xs text-indigo-600 hover:text-indigo-800" onClick={() => setConfirming(true)}>
+      <button className="text-xs font-medium text-klein-600 hover:text-klein-800" onClick={() => setConfirming(true)}>
         冻结
       </button>
     );
@@ -53,12 +53,12 @@ export default function FreezeButton({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-slate-500">
+      <span className="text-xs text-slate-600">
         {gateRequired
-          ? `冻结 ${code}：需先有已批准的《基线发布申请单》，确定？`
-          : `冻结 ${code} 后条目只读，确定？`}
+          ? `冻结 ${code} 须先取得已批准的《基线发布申请单》，继续？`
+          : `冻结 ${code} 后条目只读，确认冻结？`}
       </span>
-      <button className={btnPrimary + ' !px-2 !py-1 !text-xs'} onClick={freeze} disabled={busy}>
+      <button className={btnPrimary} onClick={freeze} disabled={busy}>
         {busy ? '处理中…' : '确定冻结'}
       </button>
       <button className="text-xs text-slate-400 hover:text-slate-600" onClick={() => setConfirming(false)}>

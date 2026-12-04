@@ -57,13 +57,13 @@ export default async function ChangesPage({
 
       <GatePanel
         scene="CHANGE_REQUEST"
-        title="变更申请与可行性评审（新建变更前必办）"
+        title="变更申请与可行性评审"
         desc=""
         instances={requestForms.map((f) => ({ id: f.id, code: f.code, title: f.title, status: f.status }))}
         enabled={gateOn}
       />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <NewPrForm
           model={model}
           cis={cis.map((c) => ({ pn: c.pn, name: c.name, rev: c.rev }))}
@@ -101,7 +101,7 @@ export default async function ChangesPage({
       <Card padded={false}>
         {changes.length === 0 ? (
           <div className="p-5">
-            <Empty>没有符合条件的单据</Empty>
+            <Empty>暂无单据</Empty>
           </div>
         ) : (
           <div className="overflow-x-auto">

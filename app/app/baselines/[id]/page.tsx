@@ -5,7 +5,7 @@ import { diffBaselines, getBaseline, listBaselineItems, listBaselines } from '@/
 import { getEffectiveRules, baselineSlotToLabel } from '@/lib/profile';
 import { CI_STATUS_NAMES } from '@/lib/constants';
 import { toCST } from '@/lib/format';
-import { Badge, Card, Empty, PageHeader, Td, Th, btnPrimary } from '@/components/ui';
+import { Badge, Card, Empty, PageHeader, Td, Th, btnPrimary, inputInlineCls, CardHead } from '@/components/ui';
 import FreezeButton from '@/components/freeze-button';
 import GatePanel from '@/components/gate-panel';
 import { gateEnabled, listInstances } from '@/lib/flow';
@@ -56,7 +56,7 @@ export default async function BaselineDetailPage({
 
       <GatePanel
         scene="BASELINE_RELEASE"
-        title="基线发布申请单（冻结前必办）"
+        title="基线发布申请单"
         desc=""
         instances={releaseForms.map((f) => ({
           id: f.id,
@@ -70,7 +70,7 @@ export default async function BaselineDetailPage({
         enabled={gateOn}
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm">
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm">
         <Badge tone={bl.status === 'FROZEN' ? 'green' : 'amber'}>
           {bl.status === 'FROZEN' ? '已冻结' : '草稿'}
         </Badge>
@@ -80,8 +80,8 @@ export default async function BaselineDetailPage({
         <FreezeButton id={bl.id} code={bl.code} disabled={bl.status === 'FROZEN'} gateRequired={gateOn} />
       </div>
 
-      <Card padded={false} className="mb-5">
-        <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">基线条目</div>
+      <Card padded={false} className="mb-4">
+        <CardHead title="基线条目" />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px]">
             <thead>
@@ -121,16 +121,9 @@ export default async function BaselineDetailPage({
 
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-sm font-semibold text-slate-800">基线对比</div>
-            <div className="text-[11px] text-slate-400">以 {bl.code} 为基准，选择另一个基线做 diff</div>
-          </div>
+          <div className="text-sm font-semibold text-slate-800">基线对比</div>
           <form action={`/app/baselines/${bl.id}`} method="get" className="flex items-center gap-2">
-            <select
-              name="to"
-              defaultValue={to ?? ''}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
+            <select name="to" defaultValue={to ?? ''} className={`${inputInlineCls} w-56`}>
               <option value="">选择对比基线</option>
               {others.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -145,7 +138,7 @@ export default async function BaselineDetailPage({
         </div>
 
         {!diff ? (
-          <Empty>选择另一个基线后显示新增 / 删除 / 升版三区</Empty>
+          <Empty>请选择对比基线</Empty>
         ) : (
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">

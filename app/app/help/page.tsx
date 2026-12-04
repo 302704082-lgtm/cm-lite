@@ -22,7 +22,7 @@ export default async function HelpPage() {
           {topics.map((t, i) => (
             <Card key={t.topicKey} id={t.topicKey} className="scroll-mt-20">
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-[11px] font-medium text-slate-400">{String(i + 1).padStart(2, '0')}</span>
+                <span className="text-xs font-medium text-slate-400">{String(i + 1).padStart(2, '0')}</span>
                 <h2 className="text-base font-semibold text-slate-900">{t.title}</h2>
               </div>
               <p className="mb-4 text-sm text-slate-500">{t.summary}</p>

@@ -15,7 +15,7 @@ import {
 } from '@/lib/flow';
 import { ROLE_NAMES } from '@/lib/constants';
 import { resolveRoleCode } from '@/lib/profile';
-import { Badge, PageHeader } from '@/components/ui';
+import { Badge, PageHeader, btnGhost } from '@/components/ui';
 import FormEditor from '@/components/form-editor';
 
 export const dynamic = 'force-dynamic';
@@ -53,19 +53,19 @@ export default async function FormDetailPage({ params }: { params: Promise<{ id:
               href={`/api/forms/${inst.id}?format=html`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+              className={btnGhost}
             >
-              打印 / 另存 PDF
+              打印
             </a>
             <Link href="/app/forms" className="text-sm text-slate-500 hover:text-slate-700">
-              ← 返回表单中心
+              ← 返回受控表单
             </Link>
           </div>
         }
       />
 
       {t.note ? (
-        <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
+        <div className="mb-4 rounded-md bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">
           {t.note}
         </div>
       ) : null}
