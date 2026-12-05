@@ -135,10 +135,45 @@
   }
 }
 
+/* 页面程序加载提示：10 秒内仍未完成页面程序加载才出现，加载完成后隐藏 */
+.boot-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  visibility: hidden;
+  opacity: 0;
+  animation: boot-hint-show 0s 10s forwards;
+}
+
+@keyframes boot-hint-show {
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+html.js-ok .boot-hint {
+  display: none;
+}
+
 /* 打印《构型状态一览表》时去掉导航与按钮 */
 @media print {
   .no-print {
     display: none !important;
+  }
+  .boot-hint {
+    display: none;
   }
   body {
     background: #fff;

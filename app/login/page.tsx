@@ -1,12 +1,42 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 interface UserOption {
   id: number;
   name: string;
   role_code: string;
+}
+
+/** 单次登录请求最长等待时间 */
+const REQUEST_TIMEOUT_MS = 20000;
+
+/** 登录请求：超时、断网、服务异常统一转成中文提示，不把浏览器原话显示给用户 */
+async function postJson<T = unknown>(url: string, body: unknown, fallback: string): Promise<T> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  let res: Response;
+  let data: { error?: unknown } | null = null;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: ctrl.signal,
+    });
+    data = await res.json().catch(() => null);
+  } catch (e) {
+    const aborted = ctrl.signal.aborted || (e instanceof Error && e.name === 'AbortError');
+    throw new Error(aborted ? '连接超时，请检查网络后重试' : '网络连接失败，请检查网络后重试');
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const serverMsg = typeof data?.error === 'string' ? data.error : '';
+    throw new Error(serverMsg || (res.status >= 500 ? `服务暂时不可用（${res.status}），请稍后重试` : fallback));
+  }
+  return data as T;
 }
 
 const ROLE_NAMES: Record<string, string> = {
@@ -24,7 +54,6 @@ const field =
   'h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-klein-600 focus:ring-2 focus:ring-klein-600/20';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [step, setStep] = useState<'tenant' | 'user'>('tenant');
   const [slug, setSlug] = useState('demo');
   const [passcode, setPasscode] = useState('demo123');
@@ -40,13 +69,11 @@ export default function LoginPage() {
     setErr(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/auth/tenant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, passcode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? '通道验证失败');
+      const data = await postJson<{ tenant: { name: string }; users: UserOption[] }>(
+        '/api/auth/tenant',
+        { slug, passcode },
+        '通道验证失败',
+      );
       setUsers(data.users);
       setTenantName(data.tenant.name);
       setSelected(data.users[0]?.id ?? null);
@@ -67,17 +94,17 @@ export default function LoginPage() {
     setErr(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/auth/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: selected, pin }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? '登录失败');
-      router.push('/app');
-      router.refresh();
+      await postJson('/api/auth/session', { userId: selected, pin }, '登录失败');
+      // 整页进入工作台：不依赖页面内跳转，线路不稳时不会停在「登录中…」
+      window.location.assign('/app');
     } catch (e) {
-      setErr(e instanceof Error ? e.message : '登录失败');
+      const msg = e instanceof Error ? e.message : '登录失败';
+      // 通道验证结果由浏览器 Cookie 保留；被浏览器拦下时说明原因和处理办法
+      setErr(
+        msg.includes('请先通过通道密码验证')
+          ? '浏览器未保留通道验证结果。请允许本站使用 Cookie，或返回上一步重新验证。'
+          : msg,
+      );
       setBusy(false);
     }
   }
@@ -143,7 +170,7 @@ export default function LoginPage() {
                   placeholder="demo123"
                 />
               </div>
-              {err ? <p className="text-[13px] text-rose-600">{err}</p> : null}
+              {err ? <p role="alert" className="text-[13px] text-rose-600">{err}</p> : null}
               <button
                 type="submit"
                 disabled={busy}
@@ -185,7 +212,7 @@ export default function LoginPage() {
                   maxLength={8}
                 />
               </div>
-              {err ? <p className="text-[13px] text-rose-600">{err}</p> : null}
+              {err ? <p role="alert" className="text-[13px] text-rose-600">{err}</p> : null}
               <button
                 type="submit"
                 disabled={busy}
